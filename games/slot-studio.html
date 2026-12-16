@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoyalPlus Slot Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <script src="./slot-configs.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #080c14;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .slot-cell {
+      position: relative;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.12);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .slot-cell.gold-frame {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55), inset 0 0 10px rgba(250, 204, 21, 0.25);
+    }
+    .slot-cell.orb-locked {
+      border-color: #fde047;
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, #ea580c 55%, #7c2d12 100%) !important;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.8);
+    }
+    .slot-cell.win-hit {
+      animation: winPulse 0.45s ease-in-out infinite;
+      z-index: 10;
+    }
+    @keyframes winPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 2px #fde047, 0 0 22px rgba(250, 204, 21, 0.85); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 4px #34d399, 0 0 28px rgba(16, 185, 129, 0.9); }
+    }
+    @keyframes spinBlur {
+      0%, 100% { transform: translateY(0); filter: blur(0); }
+      50% { transform: translateY(6px); filter: blur(2px); }
+    }
+    .anim-spin { animation: spinBlur 0.14s linear infinite; }
+    @keyframes dropIn {
+      0% { transform: translateY(-38px) scale(0.9); opacity: 0.15; }
+      68% { transform: translateY(6px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .anim-drop { animation: dropIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes orb-pop {
+      0% { transform: scale(0.5); }
+      65% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .anim-orb { animation: orb-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#0d1421]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="gameIconBox" class="w-8 h-8 rounded-lg gold-btn flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-gem"></i></div>
+      <div class="truncate">
+        <div class="flex items-center gap-2">
+          <h1 id="gameTitle" class="text-sm sm:text-base font-black text-white truncate">Slot Game</h1>
+          <span id="providerTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-amber-300 uppercase">JILI</span>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div id="gameTagline" class="text-[10px] text-slate-400 truncate">Loading engine...</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <button id="featureTriggerBtn" onclick="triggerFeatureBuy()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition">
+        <i class="fa-solid fa-bolt mr-1"></i><span id="featureBtnText">Bonus</span>
+      </button>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-2.5 sm:p-4 gap-2.5 max-w-4xl w-full mx-auto">
+    <!-- PROGRESSIVE JACKPOT METERS OR MULTIPLIER RAIL -->
+    <div id="topFeatureBar" class="w-full"></div>
+
+    <!-- REEL STAGE -->
+    <div class="relative flex-1 min-h-[250px] max-h-[440px] rounded-2xl border-2 border-amber-500/40 bg-[#0a101b]/95 p-2.5 sm:p-3.5 flex flex-col justify-between shadow-2xl">
+      <div class="flex items-center justify-between text-xs mb-2">
+        <span id="statusText" class="font-bold text-amber-300 truncate">Ready to spin!</span>
+        <span id="featureCounter" class="hidden mono px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black"></span>
+      </div>
+
+      <div id="reelContainer" class="flex-1 min-h-0 flex items-stretch gap-2.5">
+        <div id="reelGrid" class="flex-1 grid gap-2 h-full"></div>
+        <!-- 4th Multiplier Reel (only shown for Fortune Gems) -->
+        <div id="multReelCol" class="hidden w-20 sm:w-24 bg-[#070b12] border-2 border-amber-400/50 rounded-xl p-1.5 flex-col justify-between">
+          <div class="text-[9px] text-center font-black uppercase text-amber-300">MULT REEL</div>
+          <div id="multReelSlots" class="flex-1 flex flex-col justify-around gap-1 my-1"></div>
+        </div>
+      </div>
+
+      <!-- WIN BANNER OVERLAY -->
+      <div id="winBanner" class="hidden pointer-events-none absolute inset-0 z-30 bg-black/70 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-center p-4">
+        <div id="winTier" class="text-2xl sm:text-4xl font-black text-amber-300 uppercase">BIG WIN!</div>
+        <div id="winAmount" class="mono text-3xl sm:text-5xl font-black text-white mt-1">₱0.00</div>
+        <div id="winSub" class="text-xs sm:text-sm font-bold text-emerald-300 mt-1"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CONTROLS -->
+    <section class="bg-[#111827]/95 border border-[#243044] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+        <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1.5 flex-1">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Balance</div>
+          <div id="balanceDisplay" class="mono text-sm font-extrabold text-amber-300">₱10,000.00</div>
+        </div>
+        <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1.5 flex-1">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Win</div>
+          <div id="winDisplay" class="mono text-sm font-extrabold text-emerald-400">₱0.00</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-[#080c14] border border-[#243044] rounded-xl p-1">
+        <button onclick="adjustBet(-1)" class="w-8 h-8 rounded-lg bg-[#161f2e] text-white font-bold">-</button>
+        <div class="px-2 text-center min-w-[70px]">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Bet</div>
+          <div id="betDisplay" class="mono text-xs sm:text-sm font-extrabold text-white">₱20.00</div>
+        </div>
+        <button onclick="adjustBet(1)" class="w-8 h-8 rounded-lg bg-[#161f2e] text-white font-bold">+</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="extraBetBtn" onclick="toggleExtraBet()" class="hidden px-3 py-2.5 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-slate-300">
+          EX Bet (1.5x)
+        </button>
+        <button id="autoBtn" onclick="toggleAuto()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-slate-300">
+          <i class="fa-solid fa-arrows-rotate mr-1"></i><span id="autoText">Auto</span>
+        </button>
+        <button id="spinBtn" onclick="spin()" class="gold-btn px-7 py-2.5 rounded-xl font-black text-sm sm:text-base shadow-lg active:scale-95 transition disabled:opacity-50">
+          <i class="fa-solid fa-play mr-1"></i> SPIN
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const gameId = params.get('game') || 'fortune-gems';
+    const CFG = window.SLOT_CONFIGS[gameId] || window.SLOT_CONFIGS['fortune-gems'];
+    const bridge = RoyalSDK.createBridge({ gameId: CFG.id });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+
+    const BETS = [5, 10, 20, 50, 100, 200, 500, 1000];
+    const PAYLINES_3x3 = [
+      [[0,0],[1,0],[2,0]],
+      [[0,1],[1,1],[2,1]],
+      [[0,2],[1,2],[2,2]],
+      [[0,0],[1,1],[2,2]],
+      [[0,2],[1,1],[2,0]]
+    ];
+
+    const COLS = (CFG.engine === 'reel3x3_mult' || CFG.engine === 'reel3x3_respin') ? 3 : 5;
+    const ROWS = CFG.engine === 'cascade_ways' ? 4 : 3;
+    const SYM_MAP = Object.fromEntries(CFG.symbols.map(s => [s.id, s]));
+    const TOTAL_W = CFG.symbols.reduce((a, s) => a + s.weight, 0);
+
+    const state = {
+      betIdx: 2,
+      extraBet: false,
+      auto: false,
+      spinning: false,
+      grid: [],
+      multReel: [2, 5, 1],
+      comboIdx: 0,
+      jackpots: CFG.jackpots ? { ...CFG.jackpots } : null
+    };
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    function currentBet() {
+      return Number((BETS[state.betIdx] * (state.extraBet ? 1.5 : 1)).toFixed(2));
+    }
+
+    function pickSym() {
+      let r = Math.random() * TOTAL_W;
+      for (const s of CFG.symbols) { r -= s.weight; if (r <= 0) return s; }
+      return CFG.symbols[CFG.symbols.length - 1];
+    }
+
+    function randomCell(col, forceOrb = false) {
+      if (CFG.engine === 'progressive_holdspin') {
+        if (forceOrb || Math.random() < 0.13) {
+          const r = Math.random();
+          let orbType = 'cash', val = [1, 2, 3, 5, 8, 10, 15, 25][Math.floor(Math.random() * 8)];
+          if (r < 0.015) { orbType = 'major'; val = 0; }
+          else if (r < 0.06) { orbType = 'minor'; val = 0; }
+          else if (r < 0.16) { orbType = 'mini'; val = 0; }
+          return { type: 'orb', orbType, mult: val };
+        }
+      }
+      const s = pickSym();
+      const golden = CFG.engine === 'cascade_ways' && col >= 1 && col <= 3 && Math.random() < 0.25;
+      return { type: s.wild ? 'wild' : 'sym', id: s.id, golden };
+    }
+
+    function genGrid(forceOrbs = 0) {
+      const g = [];
+      const orbCoords = new Set();
+      while (orbCoords.size < forceOrbs) {
+        orbCoords.add(`${Math.floor(Math.random() * COLS)},${Math.floor(Math.random() * ROWS)}`);
+      }
+      for (let c = 0; c < COLS; c++) {
+        const col = [];
+        for (let r = 0; r < ROWS; r++) col.push(randomCell(c, orbCoords.has(`${c},${r}`)));
+        g.push(col);
+      }
+      return g;
+    }
+
+    function renderTopFeatureBar() {
+      const bar = document.getElementById('topFeatureBar');
+      if (CFG.engine === 'progressive_holdspin' && state.jackpots) {
+        bar.innerHTML = `
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+            ${[
+              { k: 'grand', lbl: 'GRAND', cls: 'border-amber-400/70 bg-gradient-to-b from-amber-900/60 to-[#111827] text-amber-300' },
+              { k: 'major', lbl: 'MAJOR', cls: 'border-rose-400/60 bg-gradient-to-b from-rose-900/50 to-[#111827] text-rose-300' },
+              { k: 'minor', lbl: 'MINOR', cls: 'border-sky-400/50 bg-gradient-to-b from-sky-900/40 to-[#111827] text-sky-300' },
+              { k: 'mini',  lbl: 'MINI',  cls: 'border-emerald-400/50 bg-gradient-to-b from-emerald-900/40 to-[#111827] text-emerald-300' }
+            ].map(j => `
+              <div class="rounded-xl border px-2 py-1.5 text-center ${j.cls}">
+                <div class="text-[9px] font-black tracking-wider uppercase">${j.lbl}</div>
+                <div id="jp-${j.k}" class="mono text-[11px] sm:text-xs font-extrabold text-white truncate">${RoyalSDK.formatPHP(state.jackpots[j.k])}</div>
+              </div>
+            `).join('')}
+          </div>`;
+      } else if (CFG.engine === 'cascade_ways') {
+        const rail = CFG.multRail || [1, 2, 3, 5];
+        bar.innerHTML = `
+          <div class="bg-[#111827]/90 border border-[#243044] rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Cascade Multiplier</span>
+            <div class="flex items-center gap-1.5">
+              ${rail.map((m, i) => `
+                <span class="mono px-2.5 py-0.5 rounded-lg text-xs font-black border ${
+                  i === Math.min(state.comboIdx, rail.length - 1)
+                    ? 'bg-amber-400 text-slate-950 border-yellow-100 scale-105'
+                    : 'bg-[#080c14] text-slate-400 border-[#243044]'
+                }">x${m}</span>
+              `).join('')}
+            </div>
+          </div>`;
+      } else {
+        bar.innerHTML = `
+          <div class="bg-[#111827]/90 border border-[#243044] rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
+            <span class="text-slate-300 font-semibold">${CFG.tagline}</span>
+            <span class="mono text-emerald-400 font-bold">RTP ${CFG.rtp}</span>
+          </div>`;
+      }
+    }
+
+    function cellHTML(cell, c, r, anim = '', winSet = new Set()) {
+      const key = `${c},${r}`;
+      const isWin = winSet.has(key);
+
+      if (cell.type === 'orb') {
+        const lbl = cell.orbType === 'cash' ? RoyalSDK.formatPHP(BETS[state.betIdx] * cell.mult) : cell.orbType.toUpperCase();
+        return `
+          <div data-c="${c}" data-r="${r}" class="slot-cell orb-locked ${anim} ${isWin ? 'win-hit' : ''}">
+            <i class="fa-solid ${CFG.orbIcon} text-xl sm:text-2xl text-yellow-100 drop-shadow"></i>
+            <span class="mono text-[10px] sm:text-xs font-black text-white mt-0.5 px-1 rounded bg-black/40">${lbl}</span>
+          </div>`;
+      }
+
+      if (cell.type === 'wild_transformed') {
+        return `
+          <div data-c="${c}" data-r="${r}" class="slot-cell ${anim} ${isWin ? 'win-hit' : ''}" style="background:linear-gradient(145deg,#f59e0b,#b91c1c); border-color:#fef08a;">
+            <i class="fa-solid fa-star text-2xl sm:text-3xl text-yellow-200"></i>
+            <span class="text-[9px] font-black text-yellow-100 mt-0.5 uppercase">WILD</span>
+          </div>`;
+      }
+
+      const s = SYM_MAP[cell.id] || CFG.symbols[0];
+      return `
+        <div data-c="${c}" data-r="${r}" class="slot-cell ${anim} ${cell.golden ? 'gold-frame' : ''} ${isWin ? 'win-hit' : ''}" style="background:${s.bg};">
+          <i class="fa-solid ${s.icon} text-2xl sm:text-3xl drop-shadow" style="color:${s.color}"></i>
+          <span class="text-[9px] sm:text-[10px] font-black tracking-wide uppercase mt-1 text-white/90">${s.label}</span>
+          ${cell.golden ? `<span class="absolute top-1 right-1 text-[8px] font-black px-1 rounded bg-amber-400 text-slate-950">GOLD</span>` : ''}
+        </div>`;
+    }
+
+    function renderGrid(anim = '', winSet = new Set()) {
+      const gridEl = document.getElementById('reelGrid');
+      gridEl.style.gridTemplateColumns = `repeat(${COLS}, minmax(0, 1fr))`;
+      gridEl.style.gridTemplateRows = `repeat(${ROWS}, minmax(0, 1fr))`;
+      const html = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) html.push(cellHTML(state.grid[c][r], c, r, anim, winSet));
+      }
+      gridEl.innerHTML = html.join('');
+
+      if (CFG.engine === 'reel3x3_mult') {
+        document.getElementById('multReelCol').classList.remove('hidden');
+        document.getElementById('multReelCol').classList.add('flex');
+        document.getElementById('multReelSlots').innerHTML = state.multReel.map((m, idx) => `
+          <div class="rounded-lg py-2 text-center mono font-black ${
+            idx === 1 ? 'bg-amber-400 text-slate-950 text-base sm:text-lg shadow-lg shadow-amber-500/30 border-2 border-yellow-100' : 'bg-[#111827] text-slate-500 text-xs border border-[#243044]'
+          }">x${m}</div>
+        `).join('');
+      }
+    }
+
+    function getCellEl(c, r) {
+      return document.querySelector(`[data-c="${c}"][data-r="${r}"]`);
+    }
+
+    async function slamRevealGrid(nextGrid) {
+      for (let c = 0; c < COLS; c++) {
+        await sleep(85);
+        state.grid[c] = nextGrid[c];
+        for (let r = 0; r < ROWS; r++) {
+          const oldEl = getCellEl(c, r);
+          if (oldEl) {
+            const w = document.createElement('div');
+            w.innerHTML = cellHTML(state.grid[c][r], c, r, 'anim-drop');
+            const newEl = w.firstElementChild;
+            oldEl.replaceWith(newEl);
+            if (state.grid[c][r].type === 'orb') {
+              fx.burstEl(newEl, '#fde047', 12);
+            }
+          }
+        }
+        sfx.reelStop(c);
+      }
+    }
+
+    async function showWinBanner(amount, tier, sub = '') {
+      const b = document.getElementById('winBanner');
+      const amtEl = document.getElementById('winAmount');
+      document.getElementById('winTier').textContent = tier;
+      document.getElementById('winSub').textContent = sub;
+      b.classList.remove('hidden');
+      b.classList.add('rfx-pop-in');
+      fx.shake(document.getElementById('reelContainer'), true);
+      fx.flash('#fde047', 0.28);
+      fx.coinFountain(42);
+      fx.confetti(55);
+      sfx.bigWin();
+      fx.countUp(amtEl, 0, amount, 1050, RoyalSDK.formatPHP);
+      await sleep(1800);
+      b.classList.add('hidden');
+      b.classList.remove('rfx-pop-in');
+    }
+
+    function eval3x3Paylines(bet) {
+      let win = 0;
+      const winSet = new Set();
+      for (const line of PAYLINES_3x3) {
+        const cells = line.map(([c, r]) => state.grid[c][r]);
+        const nonWild = cells.find(x => x.type !== 'wild');
+        const targetId = nonWild ? nonWild.id : 'W';
+        const match = cells.every(x => x.type === 'wild' || x.id === targetId);
+        if (match) {
+          const sym = SYM_MAP[targetId];
+          win += bet * sym.pay3;
+          line.forEach(([c, r]) => winSet.add(`${c},${r}`));
+        }
+      }
+      return { win, winSet };
+    }
+
+    function evalWays(bet) {
+      let win = 0;
+      const winSet = new Set();
+      for (const sym of CFG.symbols) {
+        if (sym.wild) continue;
+        let streak = 0, ways = 1;
+        const matched = [];
+        for (let c = 0; c < COLS; c++) {
+          const rows = [];
+          for (let r = 0; r < ROWS; r++) {
+            const cell = state.grid[c][r];
+            if (cell.type === 'wild' || cell.type === 'wild_transformed' || (cell.type === 'sym' && cell.id === sym.id)) {
+              rows.push(r);
+            }
+          }
+          if (rows.length) { streak++; ways *= rows.length; matched.push({ c, rows }); }
+          else break;
+        }
+        if (streak >= 3 && sym.pay && sym.pay[streak]) {
+          win += bet * sym.pay[streak] * ways;
+          matched.forEach(({ c, rows }) => rows.forEach(r => winSet.add(`${c},${r}`)));
+        }
+      }
+      return { win, winSet };
+    }
+
+    async function runHoldAndSpin(bet) {
+      const counter = document.getElementById('featureCounter');
+      const stageEl = document.getElementById('reelContainer');
+      counter.classList.remove('hidden');
+      let respins = 3;
+      document.getElementById('statusText').textContent = `🔥 HOLD & SPIN TRIGGERED! Land ${CFG.orbLabel}s to reset respins!`;
+      fx.flash('#f59e0b', 0.24);
+      fx.shake(stageEl, true);
+      sfx.bigWin();
+      await sleep(700);
+
+      while (respins > 0) {
+        counter.textContent = `RESPINS: ${respins}`;
+        fx.bump(counter);
+        await sleep(520);
+        let landedNew = false;
+        let orbCount = 0;
+        const newCoords = [];
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            if (state.grid[c][r].type === 'orb') {
+              orbCount++;
+            } else if (Math.random() < 0.23) {
+              state.grid[c][r] = randomCell(c, true);
+              landedNew = true;
+              orbCount++;
+              newCoords.push([c, r]);
+            }
+          }
+        }
+        renderGrid('');
+        if (newCoords.length) {
+          fx.shake(stageEl, false);
+          newCoords.forEach(([c, r], idx) => {
+            const el = getCellEl(c, r);
+            if (el) {
+              el.classList.add('anim-orb');
+              fx.burstEl(el, ['#fde047', '#f97316', '#ffffff'], 16);
+              const cell = state.grid[c][r];
+              const lbl = cell.orbType === 'cash' ? `+${cell.mult}x!` : `${cell.orbType.toUpperCase()}!`;
+              fx.floatEl(el, lbl, '#fef08a', 17);
+            }
+            sfx.pop(idx + 3);
+          });
+        }
+        if (orbCount === COLS * ROWS) {
+          const grandWin = state.jackpots.grand;
+          await showWinBanner(grandWin, 'GRAND JACKPOT!', 'Full Hold & Spin Board!');
+          counter.classList.add('hidden');
+          return grandWin;
+        }
+        if (landedNew) {
+          respins = 3;
+          document.getElementById('statusText').textContent = `🔥 New ${CFG.orbLabel} locked! Respins reset to 3!`;
+        } else {
+          respins--;
+        }
+      }
+
+      let bonusTotal = 0;
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          const cell = state.grid[c][r];
+          if (cell.type === 'orb') {
+            const el = getCellEl(c, r);
+            if (el) fx.burstEl(el, '#fde047', 10);
+            if (cell.orbType === 'cash') bonusTotal += bet * cell.mult;
+            else if (cell.orbType === 'mini') bonusTotal += state.jackpots.mini;
+            else if (cell.orbType === 'minor') bonusTotal += state.jackpots.minor;
+            else if (cell.orbType === 'major') bonusTotal += state.jackpots.major;
+          }
+        }
+      }
+      counter.classList.add('hidden');
+      await showWinBanner(bonusTotal, 'HOLD & SPIN COMPLETE!', `Collected all locked ${CFG.orbLabel}s!`);
+      return bonusTotal;
+    }
+
+    async function runFortuneTigerRespin(bet) {
+      const targetSym = CFG.symbols[1 + Math.floor(Math.random() * 4)];
+      const counter = document.getElementById('featureCounter');
+      const stageEl = document.getElementById('reelContainer');
+      counter.classList.remove('hidden');
+      counter.textContent = `TIGER RESPIN: ${targetSym.label}`;
+      document.getElementById('statusText').textContent = `🐯 FORTUNE TIGER FEATURE! Collecting ${targetSym.label} & Wilds!`;
+      fx.flash('#f59e0b', 0.25);
+      fx.shake(stageEl, true);
+      sfx.bigWin();
+
+      state.grid = genGrid();
+      for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
+        if (Math.random() < 0.45) state.grid[c][r] = { type: 'sym', id: targetSym.id };
+        else state.grid[c][r] = { type: 'sym', id: 'S6' };
+      }
+      renderGrid('anim-drop');
+
+      let keepGoing = true;
+      let loops = 0;
+      while (keepGoing && loops < 5) {
+        loops++;
+        await sleep(560);
+        let added = [];
+        for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
+          const cell = state.grid[c][r];
+          if (cell.id !== targetSym.id && cell.type !== 'wild' && Math.random() < 0.45) {
+            state.grid[c][r] = Math.random() < 0.22 ? { type: 'wild', id: 'W' } : { type: 'sym', id: targetSym.id };
+            added.push([c, r]);
+          }
+        }
+        renderGrid('');
+        if (added.length > 0) {
+          fx.shake(stageEl, false);
+          added.forEach(([c, r]) => {
+            const el = getCellEl(c, r);
+            if (el) { el.classList.add('anim-orb'); fx.burstEl(el, '#fde047', 16); }
+          });
+          sfx.pop(loops + 1);
+        } else {
+          keepGoing = false;
+        }
+      }
+
+      const { win, winSet } = eval3x3Paylines(bet);
+      const fullBoard = state.grid.every(col => col.every(cell => cell.id === targetSym.id || cell.type === 'wild'));
+      const finalWin = fullBoard ? win * 10 : win;
+      renderGrid('', winSet);
+      counter.classList.add('hidden');
+      if (finalWin > 0) {
+        await showWinBanner(finalWin, fullBoard ? 'x10 FULL BOARD TIGER WIN!' : 'FORTUNE TIGER WIN!', fullBoard ? 'All 9 Tiles Matched!' : '');
+      }
+      return finalWin;
+    }
+
+    async function spin(forceFeature = false) {
+      if (state.spinning) return;
+      const baseBet = BETS[state.betIdx];
+      const cost = forceFeature ? baseBet * 30 : currentBet();
+      if (!bridge.debit(cost)) {
+        state.auto = false;
+        updateAutoUI();
+        document.getElementById('statusText').textContent = `Insufficient balance (need ${RoyalSDK.formatPHP(cost)})!`;
+        sfx.lose(); return;
+      }
+
+      const stageEl = document.getElementById('reelContainer');
+      state.spinning = true;
+      state.comboIdx = 0;
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('winDisplay').textContent = RoyalSDK.formatPHP(0);
+      renderTopFeatureBar();
+      sfx.spin();
+      document.getElementById('statusText').textContent = 'Reels spinning...';
+
+      document.querySelectorAll('.slot-cell').forEach(el => el.classList.add('anim-spin'));
+      await sleep(220);
+
+      let totalWin = 0;
+
+      if (CFG.engine === 'reel3x3_mult') {
+        const nextGrid = genGrid();
+        const pool = state.extraBet ? CFG.extraBetMultipliers : CFG.multipliers;
+        await slamRevealGrid(nextGrid);
+
+        // Dramatic spinning 4th multiplier reel slow-down
+        for (let i = 0; i < 6; i++) {
+          state.multReel = [0, 1, 2].map(() => pool[Math.floor(Math.random() * pool.length)]);
+          renderGrid();
+          sfx.wheelTick();
+          await sleep(60 + i * 24);
+        }
+        const centerMult = state.multReel[1];
+        const { win, winSet } = eval3x3Paylines(baseBet);
+        totalWin = Number((win * centerMult).toFixed(2));
+        renderGrid('', winSet);
+        if (centerMult >= 5) {
+          fx.lightningEl(document.getElementById('multReelCol'), '#fde047');
+          sfx.lightning();
+        }
+        if (totalWin > 0) {
+          winSet.forEach(k => { const [c, r] = k.split(',').map(Number); fx.burstEl(getCellEl(c, r), '#34d399', 14); });
+          fx.floatEl(stageEl, `x${centerMult} • +${RoyalSDK.formatPHP(totalWin)}`, '#fef08a', 24);
+        }
+        document.getElementById('statusText').textContent = totalWin > 0
+          ? `💎 WIN! 4th Reel x${centerMult} Multiplier → ${RoyalSDK.formatPHP(totalWin)}!`
+          : `Multiplier Reel landed x${centerMult} — Spin again!`;
+
+      } else if (CFG.engine === 'reel3x3_respin') {
+        if (forceFeature || Math.random() < 0.14) {
+          totalWin = await runFortuneTigerRespin(baseBet);
+        } else {
+          await slamRevealGrid(genGrid());
+          const { win, winSet } = eval3x3Paylines(baseBet);
+          const allMatch = winSet.size === 9;
+          totalWin = Number((allMatch ? win * 10 : win).toFixed(2));
+          renderGrid('', winSet);
+          if (totalWin > 0) {
+            winSet.forEach(k => { const [c, r] = k.split(',').map(Number); fx.burstEl(getCellEl(c, r), '#fde047', 14); });
+            fx.floatEl(stageEl, `+${RoyalSDK.formatPHP(totalWin)}`, '#fef08a', 22);
+          }
+          document.getElementById('statusText').textContent = totalWin > 0
+            ? `${allMatch ? '🐯 x10 FULL BOARD! ' : ''}Won ${RoyalSDK.formatPHP(totalWin)}!`
+            : 'No payline hit — Tiger Respin can trigger on any spin!';
+        }
+
+      } else if (CFG.engine === 'cascade_ways') {
+        await slamRevealGrid(genGrid());
+        await sleep(180);
+        const rail = CFG.multRail || [1, 2, 3, 5];
+
+        while (true) {
+          const { win, winSet } = evalWays(baseBet);
+          if (winSet.size === 0) break;
+          const mult = rail[Math.min(state.comboIdx, rail.length - 1)];
+          const stepWin = Number((win * mult).toFixed(2));
+          const prevWin = totalWin;
+          totalWin = Number((totalWin + stepWin).toFixed(2));
+          renderGrid('', winSet);
+          sfx.pop(state.comboIdx + 1);
+          fx.countUp(document.getElementById('winDisplay'), prevWin, totalWin, 380);
+          fx.bump(document.getElementById('winDisplay'));
+          fx.floatEl(stageEl, `+${RoyalSDK.formatPHP(stepWin)}${mult > 1 ? ` (x${mult})` : ''}`, mult >= 3 ? '#fef08a' : '#34d399', mult >= 3 ? 24 : 19);
+          if (mult >= 3) fx.shake(stageEl, false);
+          if (stepWin >= baseBet * 3) fx.coinFountain(14);
+          document.getElementById('statusText').textContent = `🔥 Cascade x${mult}! +${RoyalSDK.formatPHP(stepWin)}`;
+          await sleep(440);
+
+          const removed = new Set();
+          winSet.forEach(k => {
+            const [c, r] = k.split(',').map(Number);
+            const el = getCellEl(c, r);
+            if (state.grid[c][r].golden) {
+              state.grid[c][r] = { type: 'wild_transformed', id: 'W', golden: false };
+              if (el) fx.burstEl(el, ['#fde047', '#ffffff'], 18);
+            } else {
+              removed.add(k);
+              if (el) fx.burstEl(el, CFG.accent, 10);
+            }
+          });
+
+          for (let c = 0; c < COLS; c++) {
+            const kept = [];
+            for (let r = ROWS - 1; r >= 0; r--) if (!removed.has(`${c},${r}`)) kept.unshift(state.grid[c][r]);
+            while (kept.length < ROWS) kept.unshift(randomCell(c));
+            state.grid[c] = kept;
+          }
+          state.comboIdx++;
+          renderTopFeatureBar();
+          renderGrid('anim-drop');
+          await sleep(300);
+        }
+
+      } else if (CFG.engine === 'progressive_holdspin') {
+        await slamRevealGrid(genGrid(forceFeature ? 6 : 0));
+        const { win, winSet } = evalWays(baseBet);
+        let orbCount = 0;
+        for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (state.grid[c][r].type === 'orb') orbCount++;
+        renderGrid('', winSet);
+        totalWin += Number(win.toFixed(2));
+        if (win > 0) fx.floatEl(stageEl, `+${RoyalSDK.formatPHP(win)}`, '#34d399', 20);
+        if (orbCount >= 5) {
+          const bonusWin = await runHoldAndSpin(baseBet);
+          totalWin = Number((totalWin + bonusWin).toFixed(2));
+        } else {
+          document.getElementById('statusText').textContent = totalWin > 0
+            ? `Line Win ${RoyalSDK.formatPHP(totalWin)}! (${orbCount}/5 ${CFG.orbLabel}s for Hold & Spin)`
+            : `Land 5+ ${CFG.orbLabel}s for Hold & Spin Jackpots! (${orbCount} landed)`;
+        }
+      }
+
+      if (totalWin > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(totalWin);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 520);
+        fx.bump(document.getElementById('balanceDisplay'));
+        fx.countUp(document.getElementById('winDisplay'), 0, totalWin, 420);
+        if (totalWin >= baseBet * 12 && CFG.engine !== 'progressive_holdspin') {
+          await showWinBanner(totalWin, totalWin >= baseBet * 28 ? 'MEGA WIN!' : 'BIG WIN!');
+        } else {
+          sfx.win();
+          fx.coinFountain(Math.min(22, Math.max(8, Math.round(totalWin / baseBet * 3))));
+        }
+      }
+
+      state.spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      if (state.auto) {
+        await sleep(520);
+        if (state.auto) spin();
+      }
+    }
+
+    function triggerFeatureBuy() {
+      if (state.spinning) return;
+      sfx.click();
+      if (CFG.engine === 'reel3x3_mult') {
+        toggleExtraBet();
+      } else {
+        spin(true);
+      }
+    }
+
+    function toggleExtraBet() {
+      if (state.spinning) return;
+      sfx.click();
+      state.extraBet = !state.extraBet;
+      const btn = document.getElementById('extraBetBtn');
+      btn.classList.toggle('bg-amber-400', state.extraBet);
+      btn.classList.toggle('text-slate-950', state.extraBet);
+      document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(currentBet());
+    }
+
+    function adjustBet(d) {
+      if (state.spinning) return;
+      sfx.click();
+      state.betIdx = Math.max(0, Math.min(BETS.length - 1, state.betIdx + d));
+      document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(currentBet());
+    }
+
+    function updateAutoUI() {
+      const btn = document.getElementById('autoBtn');
+      btn.classList.toggle('border-emerald-400', state.auto);
+      btn.classList.toggle('text-emerald-300', state.auto);
+      document.getElementById('autoText').textContent = state.auto ? 'Stop' : 'Auto';
+    }
+
+    function toggleAuto() {
+      sfx.click();
+      state.auto = !state.auto;
+      updateAutoUI();
+      if (state.auto && !state.spinning) spin();
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    // Apply game theme & config
+    document.title = `${CFG.title} — ${CFG.provider}`;
+    document.body.style.background = CFG.bgGrad;
+    document.getElementById('gameTitle').textContent = CFG.title;
+    document.getElementById('providerTag').textContent = CFG.provider;
+    document.getElementById('gameTagline').textContent = CFG.tagline;
+
+    if (CFG.engine === 'reel3x3_mult') {
+      document.getElementById('extraBetBtn').classList.remove('hidden');
+      document.getElementById('featureBtnText').textContent = 'Toggle Extra Bet';
+    } else if (CFG.engine === 'reel3x3_respin') {
+      document.getElementById('featureBtnText').textContent = 'Buy Tiger Respin (30x)';
+    } else if (CFG.engine === 'progressive_holdspin') {
+      document.getElementById('featureBtnText').textContent = 'Buy Hold & Spin (30x)';
+    } else {
+      document.getElementById('featureTriggerBtn').classList.add('hidden');
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (state.jackpots) {
+      setInterval(() => {
+        state.jackpots.grand += Math.random() * 1.4 + 0.1;
+        state.jackpots.major += Math.random() * 0.25 + 0.02;
+        const gEl = document.getElementById('jp-grand');
+        const mEl = document.getElementById('jp-major');
+        if (gEl) gEl.textContent = RoyalSDK.formatPHP(state.jackpots.grand);
+        if (mEl) mEl.textContent = RoyalSDK.formatPHP(state.jackpots.major);
+      }, 220);
+    }
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    state.grid = genGrid();
+    renderTopFeatureBar();
+    renderGrid();
+    document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(currentBet());
+  </script>
+</body>
+</html>
