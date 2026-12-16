@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/casinoplus_inspired_gaming_lobby_prototype.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}
