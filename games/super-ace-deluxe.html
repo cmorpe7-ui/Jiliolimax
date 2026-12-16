@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Ace Deluxe — JILI 1,024 Ways Cascading Slot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    :root {
+      --obsidian: #080d14;
+      --gold: #f5b942;
+      --gold-light: #fef08a;
+      --emerald: #10b981;
+      --crimson: #e11d48;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.22), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.16), transparent 50%),
+        linear-gradient(180deg, #0b1320 0%, #070b12 100%);
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .gold-text {
+      background: linear-gradient(180deg, #fff7c2 0%, #f5b942 52%, #b7791f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #fde047 0%, #f5b942 45%, #d4af37 100%);
+      color: #0b0f17;
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    /* Card tile visuals */
+    .reel-frame {
+      background: linear-gradient(180deg, #0d1624 0%, #09101a 100%);
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 185, 66, 0.12);
+    }
+    .reel-frame.freespin-mode {
+      border-color: rgba(16, 185, 129, 0.85);
+      box-shadow: inset 0 0 46px rgba(16, 185, 129, 0.24), 0 0 48px rgba(16, 185, 129, 0.35);
+    }
+    .reel-frame.anticipation-glow {
+      border-color: #fde047;
+      box-shadow: inset 0 0 44px rgba(250, 204, 21, 0.35), 0 0 55px rgba(250, 204, 21, 0.55);
+    }
+    .reel-frame.combo-hot {
+      border-color: #fb923c;
+      box-shadow: inset 0 0 48px rgba(249, 115, 22, 0.25), 0 0 54px rgba(245, 185, 66, 0.5);
+    }
+
+    @keyframes col-slam {
+      0% { transform: translateY(-48px) scale(0.92); opacity: 0.2; }
+      65% { transform: translateY(7px) scale(1.03); opacity: 1; }
+      85% { transform: translateY(-2px) scale(0.99); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .anim-slam { animation: col-slam 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes scatter-pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
+      50% { transform: scale(1.09); box-shadow: 0 0 34px rgba(254, 240, 138, 1); }
+    }
+    .anim-scatter { animation: scatter-pulse 0.55s ease-in-out infinite; z-index: 12; }
+
+    .card-tile {
+      position: relative;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(165deg, #ffffff 0%, #e5ebf4 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+    .card-tile.golden {
+      background: linear-gradient(155deg, #fff6b7 0%, #f5b942 48%, #c68818 100%);
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 16px rgba(245, 185, 66, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+    .card-tile.golden::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.5) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: card-sheen 2.4s infinite;
+      pointer-events: none;
+    }
+    .card-tile.joker-little {
+      background: linear-gradient(155deg, #2563eb 0%, #1e1b4b 55%, #0ea5e9 100%);
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+      color: #fff;
+    }
+    .card-tile.joker-big {
+      background: linear-gradient(155deg, #f59e0b 0%, #b91c1c 50%, #facc15 100%);
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+      color: #fff;
+    }
+    .card-tile.scatter {
+      background: radial-gradient(circle at 50% 35%, #fef08a 0%, #d97706 55%, #7c2d12 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 0 20px rgba(245, 185, 66, 0.75);
+      color: #fff;
+    }
+
+    @keyframes card-sheen {
+      0% { transform: translateX(-120%); }
+      45%, 100% { transform: translateX(160%); }
+    }
+    @keyframes tile-drop {
+      0% { transform: translateY(-42px) scale(0.92); opacity: 0; }
+      70% { transform: translateY(4px) scale(1.02); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes tile-win-pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 2px #fde047, 0 0 24px rgba(250, 204, 21, 0.9); }
+      50% { transform: scale(1.07); box-shadow: 0 0 0 4px #ffffff, 0 0 34px rgba(16, 185, 129, 0.95); }
+    }
+    @keyframes tile-pop {
+      0% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(0.25) rotate(12deg); opacity: 0; }
+    }
+    @keyframes joker-flip {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(90deg) scale(1.15); }
+      100% { transform: rotateY(0deg) scale(1.04); }
+    }
+    @keyframes reel-blur {
+      0%, 100% { transform: translateY(0); filter: blur(0px); }
+      50% { transform: translateY(8px); filter: blur(2.5px); }
+    }
+
+    .anim-drop { animation: tile-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-win { animation: tile-win-pulse 0.45s ease-in-out infinite; z-index: 10; }
+    .anim-pop { animation: tile-pop 0.28s ease-in forwards; }
+    .anim-flip { animation: joker-flip 0.48s ease-in-out; }
+    .anim-spin { animation: reel-blur 0.14s linear infinite; }
+
+    .mult-pill {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mult-pill.active {
+      background: linear-gradient(135deg, #fde047 0%, #f5b942 100%);
+      color: #0b0f17;
+      transform: scale(1.12);
+      box-shadow: 0 0 20px rgba(245, 185, 66, 0.7);
+      border-color: #fff7c2;
+    }
+    .mult-pill.fs-active {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: #052e16;
+      transform: scale(1.14);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.8);
+      border-color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HUD BAR -->
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#0d1421]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg gold-btn flex items-center justify-center font-black text-base shadow">A♠</div>
+      <div class="truncate">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black tracking-tight text-white">SUPER ACE <span class="gold-text">DELUXE</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">1,024 Ways • Golden Card → Joker • Up to x20 Combo</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="demoRefillBtn" onclick="refillDemo()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">
+        +₱50k Demo
+      </button>
+      <button onclick="openBuyBonus()" id="buyBonusBtn"
+        class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition flex items-center gap-1">
+        <i class="fa-solid fa-bolt"></i> <span class="hidden sm:inline">Buy Free Spins</span>
+      </button>
+      <button onclick="togglePaytable()" aria-label="Paytable and rules"
+        class="w-8 h-8 rounded-lg bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 hover:text-amber-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-book-open text-xs"></i>
+      </button>
+      <button id="muteBtn" onclick="toggleMute()" aria-label="Toggle sound"
+        class="w-8 h-8 rounded-lg bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 hover:text-amber-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-volume-high text-xs"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SLOT STAGE -->
+  <main class="flex-1 min-h-0 flex flex-col items-center justify-between px-2.5 sm:px-5 py-2.5 gap-2 max-w-4xl w-full mx-auto">
+
+    <!-- COMBO MULTIPLIER RAIL + FREE SPINS COUNTER -->
+    <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#111927]/90 border border-[#243044] rounded-xl px-3 py-1.5">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Combo Multiplier</span>
+        <div id="multiplierRail" class="flex items-center gap-1.5"></div>
+      </div>
+      <div id="freeSpinBanner" class="hidden items-center gap-2 px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">
+        <i class="fa-solid fa-fire text-amber-300"></i>
+        <span>FREE SPINS LEFT: <strong id="freeSpinCount" class="mono text-white">0</strong></span>
+      </div>
+      <div id="cascadeInfo" class="text-[11px] font-semibold text-amber-300/90">
+        Ready — Hit 3+ matching reels left-to-right!
+      </div>
+    </div>
+
+    <!-- 5x4 REEL MATRIX -->
+    <div id="reelFrame" class="reel-frame relative w-full flex-1 min-h-[260px] max-h-[470px] rounded-2xl p-2 sm:p-3 flex flex-col justify-center">
+      <div id="reelGrid" class="grid grid-cols-5 grid-rows-4 gap-1.5 sm:gap-2.5 w-full h-full"></div>
+
+      <!-- WIN BANNER OVERLAY -->
+      <div id="bigWinOverlay" class="hidden pointer-events-none absolute inset-0 z-30 bg-black/65 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-center p-4">
+        <div id="bigWinTier" class="text-2xl sm:text-4xl font-black tracking-wider gold-text drop-shadow-lg uppercase">BIG WIN!</div>
+        <div id="bigWinAmount" class="mono text-3xl sm:text-5xl font-black text-white mt-1 drop-shadow-lg">₱0.00</div>
+        <div id="bigWinSub" class="text-xs sm:text-sm font-bold text-emerald-300 mt-1"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CONTROL DECK -->
+    <section class="w-full bg-[#111927]/95 border border-[#243044] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Balance & Win Readouts -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-[210px]">
+        <div class="bg-[#080d14] border border-[#243044] rounded-xl px-3 py-1.5 flex-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Balance</div>
+          <div id="balanceDisplay" class="mono text-sm sm:text-base font-extrabold text-amber-300">₱10,000.00</div>
+        </div>
+        <div class="bg-[#080d14] border border-[#243044] rounded-xl px-3 py-1.5 flex-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Total Win</div>
+          <div id="winDisplay" class="mono text-sm sm:text-base font-extrabold text-emerald-400">₱0.00</div>
+        </div>
+      </div>
+
+      <!-- Bet Selector -->
+      <div class="flex items-center gap-1.5 bg-[#080d14] border border-[#243044] rounded-xl p-1">
+        <button onclick="adjustBet(-1)" aria-label="Decrease bet" class="w-8 h-8 rounded-lg bg-[#161f2e] hover:bg-[#1e293b] text-slate-200 font-bold transition">-</button>
+        <div class="px-2 text-center min-w-[74px]">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Bet</div>
+          <div id="betDisplay" class="mono text-xs sm:text-sm font-extrabold text-white">₱20.00</div>
+        </div>
+        <button onclick="adjustBet(1)" aria-label="Increase bet" class="w-8 h-8 rounded-lg bg-[#161f2e] hover:bg-[#1e293b] text-slate-200 font-bold transition">+</button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="turboBtn" onclick="toggleTurbo()" title="Turbo Speed"
+          class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-gauge-high"></i> <span class="hidden sm:inline">Turbo</span>
+        </button>
+        <button id="autoBtn" onclick="toggleAutoSpin()" title="Auto Spin"
+          class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i> <span id="autoLabel">Auto</span>
+        </button>
+        <button id="spinBtn" onclick="handleSpinClick()"
+          class="gold-btn px-6 sm:px-8 py-2.5 rounded-xl font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 flex items-center gap-2 transition active:scale-95 disabled:opacity-50">
+          <i id="spinIcon" class="fa-solid fa-play"></i>
+          <span id="spinText">SPIN</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- PAYTABLE MODAL -->
+  <div id="paytableModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-[#243044] rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#243044] pb-3">
+        <h2 class="text-base font-black text-white">Super Ace Deluxe — Paytable &amp; Rules</h2>
+        <button onclick="togglePaytable()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+        <p><strong class="text-amber-300">1,024 Ways:</strong> Match 3, 4, or 5 identical symbols on consecutive reels starting from Reel 1.</p>
+        <p><strong class="text-amber-300">Golden Cards → Jokers:</strong> Golden Cards appear on Reels 2–4. When eliminated in a win, they transform into a <span class="text-sky-300 font-bold">Little Joker</span> (Wild) or <span class="text-amber-300 font-bold">Big Joker</span> (Wild that clones onto 1–4 random tiles on Reels 2–5!).</p>
+        <p><strong class="text-emerald-300">Elimination Multipliers:</strong> Consecutive cascades climb <span class="mono font-bold">x1 → x2 → x3 → x5</span> in Base Game, and <span class="mono font-bold">x2 → x4 → x6 → x10 → x20</span> during Free Spins!</p>
+        <p><strong class="text-amber-300">Free Spins:</strong> Land 3+ Golden Crown Scatters anywhere for <strong>10 Free Spins</strong> (3+ during Free Spins awards +5 extra spins).</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>A</strong> (Ace)</span><span class="mono text-amber-300">3: 0.5x • 4: 1.5x • 5: 3.0x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>K</strong> (King)</span><span class="mono text-amber-300">3: 0.4x • 4: 1.2x • 5: 2.5x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>Q</strong> (Queen)</span><span class="mono text-amber-300">3: 0.35x • 4: 1.0x • 5: 2.0x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>J</strong> (Jack)</span><span class="mono text-amber-300">3: 0.3x • 4: 0.8x • 5: 1.5x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♠ / ♥</strong> Suits</span><span class="mono text-slate-300">3: 0.2x • 4: 0.5x • 5: 1.0x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♦ / ♣</strong> Suits</span><span class="mono text-slate-300">3: 0.15x • 4: 0.4x • 5: 0.8x</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'super-ace-deluxe' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+
+    const ROWS = 4;
+    const COLS = 5;
+    const BETS = [5, 10, 20, 50, 100, 200, 500, 1000];
+    const BASE_MULTS = [1, 2, 3, 5];
+    const FS_MULTS = [2, 4, 6, 10, 20];
+
+    const SYMBOLS = [
+      { id: 'A',  label: 'A', suit: '♠', color: '#0f172a', accent: '#f59e0b', weight: 7,  pay: { 3: 0.5,  4: 1.5, 5: 3.0 } },
+      { id: 'K',  label: 'K', suit: '♥', color: '#be123c', accent: '#fb7185', weight: 9,  pay: { 3: 0.4,  4: 1.2, 5: 2.5 } },
+      { id: 'Q',  label: 'Q', suit: '♦', color: '#b91c1c', accent: '#f59e0b', weight: 11, pay: { 3: 0.35, 4: 1.0, 5: 2.0 } },
+      { id: 'J',  label: 'J', suit: '♣', color: '#1e293b', accent: '#38bdf8', weight: 13, pay: { 3: 0.3,  4: 0.8, 5: 1.5 } },
+      { id: 'SP', label: '♠', suit: '',  color: '#0f172a', accent: '#64748b', weight: 16, pay: { 3: 0.2,  4: 0.5, 5: 1.0 } },
+      { id: 'HT', label: '♥', suit: '',  color: '#dc2626', accent: '#f87171', weight: 16, pay: { 3: 0.2,  4: 0.5, 5: 1.0 } },
+      { id: 'DM', label: '♦', suit: '',  color: '#ea580c', accent: '#fbbf24', weight: 18, pay: { 3: 0.15, 4: 0.4, 5: 0.8 } },
+      { id: 'CL', label: '♣', suit: '',  color: '#065f46', accent: '#34d399', weight: 18, pay: { 3: 0.15, 4: 0.4, 5: 0.8 } }
+    ];
+    const SYM_MAP = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
+    const TOTAL_WEIGHT = SYMBOLS.reduce((a, b) => a + b.weight, 0);
+
+    const state = {
+      betIdx: 2, // ₱20
+      grid: [],  // [col][row] = { id, golden, type: 'normal'|'LJ'|'BJ'|'SC' }
+      spinning: false,
+      turbo: false,
+      autoSpin: false,
+      freeSpins: 0,
+      freeSpinTotalWin: 0,
+      comboIndex: 0,
+      lastWin: 0
+    };
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, state.turbo ? Math.max(70, ms * 0.48) : ms));
+
+    function randomCell(col, forceScatter = false) {
+      if (forceScatter) return { id: 'SC', golden: false, type: 'SC' };
+      // Scatter chance ~4.8% per cell (max 1 per reel checked later)
+      if (Math.random() < 0.042) return { id: 'SC', golden: false, type: 'SC' };
+      let r = Math.random() * TOTAL_WEIGHT;
+      let chosen = SYMBOLS[SYMBOLS.length - 1];
+      for (const s of SYMBOLS) {
+        r -= s.weight;
+        if (r <= 0) { chosen = s; break; }
+      }
+      // Golden cards appear on reels 2, 3, 4 (col indices 1, 2, 3)
+      const isGolden = (col >= 1 && col <= 3) && Math.random() < (state.freeSpins > 0 ? 0.36 : 0.24);
+      return { id: chosen.id, golden: isGolden, type: 'normal' };
+    }
+
+    function generateGrid(forceScatters = 0) {
+      const grid = [];
+      const scatterCols = new Set();
+      while (scatterCols.size < forceScatters) {
+        scatterCols.add(Math.floor(Math.random() * COLS));
+      }
+      for (let c = 0; c < COLS; c++) {
+        const colArr = [];
+        let hasScatter = false;
+        const forcedRow = scatterCols.has(c) ? Math.floor(Math.random() * ROWS) : -1;
+        for (let r = 0; r < ROWS; r++) {
+          if (r === forcedRow) {
+            colArr.push({ id: 'SC', golden: false, type: 'SC' });
+            hasScatter = true;
+          } else {
+            let cell = randomCell(c);
+            if (cell.type === 'SC' && hasScatter) cell = randomCell(c);
+            if (cell.type === 'SC') hasScatter = true;
+            colArr.push(cell);
+          }
+        }
+        grid.push(colArr);
+      }
+      return grid;
+    }
+
+    function renderMultiplierRail() {
+      const mults = state.freeSpins > 0 ? FS_MULTS : BASE_MULTS;
+      const rail = document.getElementById('multiplierRail');
+      rail.innerHTML = mults.map((m, idx) => {
+        const isActive = idx === Math.min(state.comboIndex, mults.length - 1);
+        const cls = isActive ? (state.freeSpins > 0 ? 'fs-active' : 'active') : 'bg-[#080d14] text-slate-400 border-[#243044]';
+        return `<span class="mult-pill mono px-2.5 py-0.5 rounded-lg border text-xs font-black ${cls}">x${m}</span>`;
+      }).join('');
+
+      const fsBanner = document.getElementById('freeSpinBanner');
+      const frame = document.getElementById('reelFrame');
+      if (state.freeSpins > 0) {
+        fsBanner.classList.remove('hidden');
+        fsBanner.classList.add('flex');
+        document.getElementById('freeSpinCount').textContent = state.freeSpins;
+        frame.classList.add('freespin-mode');
+      } else {
+        fsBanner.classList.add('hidden');
+        fsBanner.classList.remove('flex');
+        frame.classList.remove('freespin-mode');
+      }
+    }
+
+    function tileHTML(cell, col, row, animClass = '') {
+      let cls = 'card-tile ' + animClass;
+      let inner = '';
+
+      if (cell.type === 'SC') {
+        cls += ' scatter';
+        inner = `
+          <i class="fa-solid fa-crown text-xl sm:text-3xl text-yellow-100 drop-shadow"></i>
+          <span class="text-[9px] sm:text-[11px] font-black tracking-wider uppercase text-yellow-100 mt-0.5">SCATTER</span>`;
+      } else if (cell.type === 'LJ') {
+        cls += ' joker-little';
+        inner = `
+          <i class="fa-solid fa-masks-theater text-xl sm:text-3xl text-sky-200 drop-shadow"></i>
+          <span class="text-[9px] sm:text-[10px] font-black tracking-wider uppercase text-sky-100 mt-0.5">WILD</span>`;
+      } else if (cell.type === 'BJ') {
+        cls += ' joker-big';
+        inner = `
+          <i class="fa-solid fa-hat-wizard text-xl sm:text-3xl text-yellow-100 drop-shadow"></i>
+          <span class="text-[9px] sm:text-[10px] font-black tracking-wider uppercase text-yellow-100 mt-0.5">BIG JOKER</span>`;
+      } else {
+        const sym = SYM_MAP[cell.id];
+        if (cell.golden) cls += ' golden';
+        const isFace = ['A', 'K', 'Q', 'J'].includes(sym.id);
+        inner = `
+          <span class="absolute top-1 left-1.5 text-[10px] sm:text-xs font-black leading-none" style="color:${sym.color}">${sym.label}</span>
+          <span class="absolute bottom-1 right-1.5 text-[10px] sm:text-xs font-black leading-none rotate-180" style="color:${sym.color}">${sym.label}</span>
+          <div class="flex flex-col items-center justify-center leading-none">
+            <span class="${isFace ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'} font-black drop-shadow-sm" style="color:${sym.color}">${sym.label}</span>
+            ${sym.suit ? `<span class="text-xs sm:text-base font-bold -mt-1" style="color:${sym.color}">${sym.suit}</span>` : ''}
+          </div>
+          ${cell.golden ? `<span class="absolute top-1 right-1.5 text-[8px] font-black px-1 rounded bg-black/30 text-yellow-100">GOLD</span>` : ''}`;
+      }
+
+      return `<div data-col="${col}" data-row="${row}" class="${cls}">${inner}</div>`;
+    }
+
+    function renderGrid(animClass = '') {
+      const container = document.getElementById('reelGrid');
+      const items = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          items.push(tileHTML(state.grid[c][r], c, r, animClass));
+        }
+      }
+      container.innerHTML = items.join('');
+    }
+
+    function getTileEl(col, row) {
+      return document.querySelector(`[data-col="${col}"][data-row="${row}"]`);
+    }
+
+    function evaluateWins() {
+      const bet = BETS[state.betIdx];
+      const winningCoords = new Set();
+      let totalBaseWin = 0;
+      const winSummary = [];
+
+      for (const sym of SYMBOLS) {
+        let consecutiveCols = 0;
+        let ways = 1;
+        const matchedCols = [];
+
+        for (let c = 0; c < COLS; c++) {
+          const rowsInCol = [];
+          for (let r = 0; r < ROWS; r++) {
+            const cell = state.grid[c][r];
+            if (cell.type === 'LJ' || cell.type === 'BJ' || (cell.type === 'normal' && cell.id === sym.id)) {
+              rowsInCol.push(r);
+            }
+          }
+          if (rowsInCol.length > 0) {
+            consecutiveCols++;
+            ways *= rowsInCol.length;
+            matchedCols.push({ c, rows: rowsInCol });
+          } else {
+            break;
+          }
+        }
+
+        if (consecutiveCols >= 3) {
+          const payout = bet * sym.pay[consecutiveCols] * ways;
+          totalBaseWin += payout;
+          winSummary.push(`${sym.label}×${consecutiveCols} (${ways}w)`);
+          matchedCols.forEach(({ c, rows }) => {
+            rows.forEach(r => winningCoords.add(`${c},${r}`));
+          });
+        }
+      }
+
+      return { winningCoords, totalBaseWin, winSummary };
+    }
+
+    function countScatters() {
+      const coords = [];
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          if (state.grid[c][r].type === 'SC') coords.push([c, r]);
+        }
+      }
+      return coords;
+    }
+
+    async function showBigWinBanner(amount, tierText, subText, isCurrency = true) {
+      const ov = document.getElementById('bigWinOverlay');
+      const amtEl = document.getElementById('bigWinAmount');
+      const tierEl = document.getElementById('bigWinTier');
+      tierEl.textContent = tierText;
+      document.getElementById('bigWinSub').textContent = subText || '';
+      ov.classList.remove('hidden');
+      ov.classList.add('rfx-pop-in');
+      fx.shake(document.getElementById('reelFrame'), true);
+      fx.flash('#fde047', 0.28);
+      fx.coinFountain(42);
+      fx.confetti(55);
+      sfx.bigWin();
+      if (isCurrency) {
+        fx.countUp(amtEl, 0, amount, 1050, RoyalSDK.formatPHP);
+      } else {
+        amtEl.textContent = `${amount} SPINS`;
+      }
+      await sleep(1900);
+      ov.classList.add('hidden');
+      ov.classList.remove('rfx-pop-in');
+    }
+
+    async function runSpin(options = {}) {
+      if (state.spinning) return;
+      const bet = BETS[state.betIdx];
+      const isFree = state.freeSpins > 0;
+      const isBuyBonus = Boolean(options.buyBonus);
+      const frameEl = document.getElementById('reelFrame');
+
+      if (isBuyBonus) {
+        const bonusCost = bet * 50;
+        if (!bridge.debit(bonusCost)) {
+          document.getElementById('cascadeInfo').textContent = `Need ${RoyalSDK.formatPHP(bonusCost)} to Buy Free Spins!`;
+          sfx.lose();
+          return;
+        }
+      } else if (!isFree) {
+        if (!bridge.debit(bet)) {
+          state.autoSpin = false;
+          updateAutoUI();
+          document.getElementById('cascadeInfo').textContent = 'Insufficient PHP balance! Deposit or Refill Demo.';
+          sfx.lose();
+          return;
+        }
+      } else {
+        state.freeSpins--;
+      }
+
+      state.spinning = true;
+      state.comboIndex = 0;
+      let spinWin = 0;
+      let prevWinShown = 0;
+      frameEl.classList.remove('combo-hot', 'anticipation-glow');
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('buyBonusBtn').disabled = true;
+      if (!isFree) document.getElementById('winDisplay').textContent = RoyalSDK.formatPHP(0);
+      renderMultiplierRail();
+
+      sfx.spin();
+      document.getElementById('cascadeInfo').textContent = isFree ? 'Free Spin Rolling...' : 'Spinning 1,024 Ways...';
+
+      // Spin blur phase
+      document.querySelectorAll('.card-tile').forEach(el => el.classList.add('anim-spin'));
+      await sleep(220);
+
+      // Staggered column-by-column slam stop with Scatter Anticipation Tease
+      const nextGrid = generateGrid(isBuyBonus ? 3 : 0);
+      let scattersSeen = 0;
+      let anticipationTriggered = false;
+
+      for (let c = 0; c < COLS; c++) {
+        if (scattersSeen >= 2 && c >= 2) {
+          if (!anticipationTriggered) {
+            anticipationTriggered = true;
+            frameEl.classList.add('anticipation-glow');
+            document.getElementById('cascadeInfo').textContent = '✨ SCATTER TEASE! 1 more Crown for FREE SPINS!';
+            sfx.anticipation();
+          }
+          await sleep(360);
+        } else {
+          await sleep(105);
+        }
+
+        state.grid[c] = nextGrid[c];
+        for (let r = 0; r < ROWS; r++) {
+          const oldEl = getTileEl(c, r);
+          if (oldEl) {
+            const cell = state.grid[c][r];
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = tileHTML(cell, c, r, 'anim-slam' + (cell.type === 'SC' ? ' anim-scatter' : ''));
+            const newEl = wrapper.firstElementChild;
+            oldEl.replaceWith(newEl);
+            if (cell.type === 'SC') {
+              scattersSeen++;
+              fx.burstEl(newEl, '#fde047', 16);
+              fx.floatEl(newEl, 'SCATTER!', '#fef08a', 16);
+            }
+          }
+        }
+        sfx.reelStop(c);
+      }
+      frameEl.classList.remove('anticipation-glow');
+      await sleep(200);
+
+      // Cascade loop
+      while (true) {
+        const { winningCoords, totalBaseWin, winSummary } = evaluateWins();
+        if (winningCoords.size === 0) break;
+
+        const multList = (isFree || state.freeSpins > 0) ? FS_MULTS : BASE_MULTS;
+        const activeMult = multList[Math.min(state.comboIndex, multList.length - 1)];
+        const cascadeWin = Number((totalBaseWin * activeMult).toFixed(2));
+        prevWinShown = spinWin;
+        spinWin = Number((spinWin + cascadeWin).toFixed(2));
+
+        if (state.comboIndex >= 2) frameEl.classList.add('combo-hot');
+
+        // Highlight winning tiles + spark bursts
+        winningCoords.forEach(key => {
+          const [c, r] = key.split(',').map(Number);
+          const el = getTileEl(c, r);
+          if (el) el.classList.add('anim-win');
+        });
+        sfx.pop(state.comboIndex + 1);
+        fx.countUp(document.getElementById('winDisplay'), prevWinShown, spinWin, 420);
+        fx.bump(document.getElementById('winDisplay'));
+        fx.floatEl(frameEl, `+${RoyalSDK.formatPHP(cascadeWin)}${activeMult > 1 ? ` (x${activeMult})` : ''}`, activeMult >= 5 ? '#fef08a' : '#34d399', activeMult >= 3 ? 26 : 20);
+        if (activeMult >= 3) fx.shake(frameEl, false);
+        if (cascadeWin >= bet * 3) fx.coinFountain(Math.min(26, 8 + activeMult * 3));
+
+        document.getElementById('cascadeInfo').textContent =
+          `🔥 Combo x${activeMult}! ${winSummary.slice(0, 3).join(' • ')} (+${RoyalSDK.formatPHP(cascadeWin)})`;
+        await sleep(480);
+
+        // Process Golden Card → Joker flips & normal removals with bursts
+        const bigJokerTriggers = [];
+        const removedSet = new Set();
+
+        winningCoords.forEach(key => {
+          const [c, r] = key.split(',').map(Number);
+          const cell = state.grid[c][r];
+          const el = getTileEl(c, r);
+          if (cell.type === 'normal' && cell.golden) {
+            const isBig = Math.random() < 0.44;
+            state.grid[c][r] = { id: isBig ? 'BJ' : 'LJ', golden: false, type: isBig ? 'BJ' : 'LJ' };
+            if (el) {
+              el.classList.add('anim-flip');
+              fx.burstEl(el, isBig ? ['#fde047', '#ef4444'] : ['#38bdf8', '#ffffff'], 18);
+            }
+            if (isBig) bigJokerTriggers.push([c, r]);
+          } else {
+            removedSet.add(key);
+            if (el) {
+              el.classList.remove('anim-win');
+              el.classList.add('anim-pop');
+              fx.burstEl(el, '#fde047', 10);
+            }
+          }
+        });
+
+        await sleep(270);
+
+        // Gravity collapse + refill for removed tiles
+        for (let c = 0; c < COLS; c++) {
+          const surviving = [];
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (!removedSet.has(`${c},${r}`)) {
+              surviving.unshift(state.grid[c][r]);
+            }
+          }
+          while (surviving.length < ROWS) {
+            surviving.unshift(randomCell(c));
+          }
+          state.grid[c] = surviving;
+        }
+
+        // Apply Big Joker wild cloning with lightning arcs!
+        const clonedTargets = [];
+        if (bigJokerTriggers.length > 0) {
+          const cloneCount = 1 + Math.floor(Math.random() * 3) + (bigJokerTriggers.length > 1 ? 1 : 0);
+          let placed = 0;
+          let attempts = 0;
+          while (placed < cloneCount && attempts < 24) {
+            attempts++;
+            const rc = 1 + Math.floor(Math.random() * (COLS - 1));
+            const rr = Math.floor(Math.random() * ROWS);
+            if (state.grid[rc][rr].type === 'normal') {
+              state.grid[rc][rr] = { id: 'LJ', golden: false, type: 'LJ' };
+              clonedTargets.push([rc, rr]);
+              placed++;
+            }
+          }
+          sfx.lightning();
+          fx.shake(frameEl, true);
+          document.getElementById('cascadeInfo').textContent = `⚡ BIG JOKER ACTIVATED! Cloned ${placed} Wilds!`;
+        }
+
+        state.comboIndex++;
+        renderMultiplierRail();
+        renderGrid('anim-drop');
+
+        if (clonedTargets.length > 0) {
+          const srcEl = getTileEl(bigJokerTriggers[0][0], bigJokerTriggers[0][1]) || frameEl;
+          const srcPt = fx.elementCenter(srcEl);
+          clonedTargets.forEach(([tc, tr]) => {
+            const tEl = getTileEl(tc, tr);
+            if (tEl) {
+              const dstPt = fx.elementCenter(tEl);
+              fx.lightningTo(dstPt.x, dstPt.y, srcPt.x, srcPt.y, '#fde047');
+              fx.floatEl(tEl, 'WILD!', '#38bdf8', 15);
+            }
+          });
+        }
+
+        await sleep(340);
+      }
+
+      frameEl.classList.remove('combo-hot');
+
+      // Credit total spin win
+      if (spinWin > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(spinWin);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 550);
+        fx.bump(document.getElementById('balanceDisplay'));
+        state.lastWin = spinWin;
+        if (isFree) state.freeSpinTotalWin += spinWin;
+        if (spinWin >= bet * 12) {
+          const tier = spinWin >= bet * 35 ? 'SUPER MEGA WIN!' : spinWin >= bet * 20 ? 'MEGA WIN!' : 'BIG WIN!';
+          await showBigWinBanner(spinWin, tier, `Combo Peak x${(isFree ? FS_MULTS : BASE_MULTS)[Math.min(state.comboIndex, (isFree ? FS_MULTS : BASE_MULTS).length - 1)]}`, true);
+        } else {
+          sfx.win();
+          fx.coinFountain(Math.min(20, Math.max(8, Math.round(spinWin / bet * 3))));
+        }
+      }
+
+      // Check Scatters for Free Spins
+      const scatters = countScatters();
+      if (scatters.length >= 3) {
+        scatters.forEach(([c, r]) => {
+          const el = getTileEl(c, r);
+          if (el) { el.classList.add('anim-win'); fx.burstEl(el, '#fde047', 22); }
+        });
+        const awarded = isFree ? 5 : 10;
+        state.freeSpins += awarded;
+        if (!isFree) state.freeSpinTotalWin = 0;
+        renderMultiplierRail();
+        await showBigWinBanner(awarded, isFree ? `+${awarded} EXTRA FREE SPINS!` : `${awarded} FREE SPINS!`, 'Multipliers Boosted up to x20!', false);
+      }
+
+      if (isFree && state.freeSpins === 0 && state.freeSpinTotalWin > 0) {
+        await showBigWinBanner(state.freeSpinTotalWin, 'FREE SPINS COMPLETE!', 'Total Bonus Payout Credited', true);
+        state.freeSpinTotalWin = 0;
+      }
+
+      renderMultiplierRail();
+      state.spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      document.getElementById('buyBonusBtn').disabled = state.freeSpins > 0;
+
+      if (state.freeSpins > 0) {
+        await sleep(480);
+        runSpin();
+      } else if (state.autoSpin) {
+        await sleep(520);
+        if (state.autoSpin) runSpin();
+      }
+    }
+
+    function handleSpinClick() {
+      sfx.click();
+      runSpin();
+    }
+
+    function openBuyBonus() {
+      if (state.spinning || state.freeSpins > 0) return;
+      sfx.click();
+      runSpin({ buyBonus: true });
+    }
+
+    function adjustBet(dir) {
+      if (state.spinning || state.freeSpins > 0) return;
+      sfx.click();
+      state.betIdx = Math.max(0, Math.min(BETS.length - 1, state.betIdx + dir));
+      document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(BETS[state.betIdx]);
+    }
+
+    function toggleTurbo() {
+      sfx.click();
+      state.turbo = !state.turbo;
+      const btn = document.getElementById('turboBtn');
+      btn.classList.toggle('border-amber-400', state.turbo);
+      btn.classList.toggle('text-amber-300', state.turbo);
+      btn.classList.toggle('bg-amber-500/15', state.turbo);
+    }
+
+    function updateAutoUI() {
+      const btn = document.getElementById('autoBtn');
+      btn.classList.toggle('border-emerald-400', state.autoSpin);
+      btn.classList.toggle('text-emerald-300', state.autoSpin);
+      btn.classList.toggle('bg-emerald-500/15', state.autoSpin);
+      document.getElementById('autoLabel').textContent = state.autoSpin ? 'Stop' : 'Auto';
+    }
+
+    function toggleAutoSpin() {
+      sfx.click();
+      state.autoSpin = !state.autoSpin;
+      updateAutoUI();
+      if (state.autoSpin && !state.spinning) runSpin();
+    }
+
+    function togglePaytable() {
+      sfx.click();
+      document.getElementById('paytableModal').classList.toggle('hidden');
+    }
+
+    function toggleMute() {
+      const muted = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = muted
+        ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>'
+        : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    function refillDemo() {
+      bridge.refillDemo(50000);
+    }
+
+    // Bind wallet & mode updates
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      const tag = document.getElementById('modeTag');
+      tag.textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      tag.className = mode === 'demo'
+        ? 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase'
+        : 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    // Keyboard shortcut: Space to Spin
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat && document.getElementById('paytableModal').classList.contains('hidden')) {
+        e.preventDefault();
+        if (!state.spinning) runSpin();
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('paytableModal').classList.add('hidden');
+      }
+    });
+
+    // Init
+    if (sfx.muted) {
+      document.getElementById('muteBtn').innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    }
+    state.grid = generateGrid();
+    renderMultiplierRail();
+    renderGrid();
+    document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(BETS[state.betIdx]);
+  </script>
+</body>
+</html>
