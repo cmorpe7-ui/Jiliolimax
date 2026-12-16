@@ -298,12 +298,12 @@
         <p><strong class="text-amber-300">Free Spins:</strong> Land 3+ Golden Crown Scatters anywhere for <strong>10 Free Spins</strong> (3+ during Free Spins awards +5 extra spins).</p>
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>A</strong> (Ace)</span><span class="mono text-amber-300">3: 0.5x • 4: 1.5x • 5: 3.0x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>K</strong> (King)</span><span class="mono text-amber-300">3: 0.4x • 4: 1.2x • 5: 2.5x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>Q</strong> (Queen)</span><span class="mono text-amber-300">3: 0.35x • 4: 1.0x • 5: 2.0x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>J</strong> (Jack)</span><span class="mono text-amber-300">3: 0.3x • 4: 0.8x • 5: 1.5x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♠ / ♥</strong> Suits</span><span class="mono text-slate-300">3: 0.2x • 4: 0.5x • 5: 1.0x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♦ / ♣</strong> Suits</span><span class="mono text-slate-300">3: 0.15x • 4: 0.4x • 5: 0.8x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>A</strong> (Ace)</span><span class="mono text-amber-300">3: 0.24x • 4: 0.70x • 5: 1.75x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>K</strong> (King)</span><span class="mono text-amber-300">3: 0.20x • 4: 0.55x • 5: 1.35x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>Q / J</strong></span><span class="mono text-amber-300">3: 0.14x • 4: 0.40x • 5: 1.00x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>10 / 9</strong></span><span class="mono text-slate-300">3: 0.10x • 4: 0.27x • 5: 0.63x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♠ / ♥</strong> Suits</span><span class="mono text-slate-300">3: 0.065x • 4: 0.17x • 5: 0.41x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♦ / ♣</strong> Suits</span><span class="mono text-slate-300">3: 0.054x • 4: 0.13x • 5: 0.30x</span></div>
       </div>
     </div>
   </div>
@@ -320,14 +320,16 @@
     const FS_MULTS = [2, 4, 6, 10, 20];
 
     const SYMBOLS = [
-      { id: 'A',  label: 'A', suit: '♠', color: '#0f172a', accent: '#f59e0b', weight: 7,  pay: { 3: 0.5,  4: 1.5, 5: 3.0 } },
-      { id: 'K',  label: 'K', suit: '♥', color: '#be123c', accent: '#fb7185', weight: 9,  pay: { 3: 0.4,  4: 1.2, 5: 2.5 } },
-      { id: 'Q',  label: 'Q', suit: '♦', color: '#b91c1c', accent: '#f59e0b', weight: 11, pay: { 3: 0.35, 4: 1.0, 5: 2.0 } },
-      { id: 'J',  label: 'J', suit: '♣', color: '#1e293b', accent: '#38bdf8', weight: 13, pay: { 3: 0.3,  4: 0.8, 5: 1.5 } },
-      { id: 'SP', label: '♠', suit: '',  color: '#0f172a', accent: '#64748b', weight: 16, pay: { 3: 0.2,  4: 0.5, 5: 1.0 } },
-      { id: 'HT', label: '♥', suit: '',  color: '#dc2626', accent: '#f87171', weight: 16, pay: { 3: 0.2,  4: 0.5, 5: 1.0 } },
-      { id: 'DM', label: '♦', suit: '',  color: '#ea580c', accent: '#fbbf24', weight: 18, pay: { 3: 0.15, 4: 0.4, 5: 0.8 } },
-      { id: 'CL', label: '♣', suit: '',  color: '#065f46', accent: '#34d399', weight: 18, pay: { 3: 0.15, 4: 0.4, 5: 0.8 } }
+      { id: 'A',  label: 'A',  suit: '♠', color: '#0f172a', accent: '#f59e0b', weight: 6,  pay: { 3: 0.24,  4: 0.70, 5: 1.75 } },
+      { id: 'K',  label: 'K',  suit: '♥', color: '#be123c', accent: '#fb7185', weight: 7,  pay: { 3: 0.20,  4: 0.55, 5: 1.35 } },
+      { id: 'Q',  label: 'Q',  suit: '♦', color: '#b91c1c', accent: '#f59e0b', weight: 8,  pay: { 3: 0.16,  4: 0.43, 5: 1.08 } },
+      { id: 'J',  label: 'J',  suit: '♣', color: '#1e293b', accent: '#38bdf8', weight: 9,  pay: { 3: 0.13,  4: 0.37, 5: 0.86 } },
+      { id: '10', label: '10', suit: '♠', color: '#0f172a', accent: '#94a3b8', weight: 11, pay: { 3: 0.10,  4: 0.27, 5: 0.63 } },
+      { id: '9',  label: '9',  suit: '♥', color: '#b91c1c', accent: '#f87171', weight: 11, pay: { 3: 0.10,  4: 0.27, 5: 0.63 } },
+      { id: 'SP', label: '♠',  suit: '',  color: '#0f172a', accent: '#64748b', weight: 13, pay: { 3: 0.065, 4: 0.17, 5: 0.41 } },
+      { id: 'HT', label: '♥',  suit: '',  color: '#dc2626', accent: '#f87171', weight: 13, pay: { 3: 0.065, 4: 0.17, 5: 0.41 } },
+      { id: 'DM', label: '♦',  suit: '',  color: '#ea580c', accent: '#fbbf24', weight: 14, pay: { 3: 0.054, 4: 0.13, 5: 0.30 } },
+      { id: 'CL', label: '♣',  suit: '',  color: '#065f46', accent: '#34d399', weight: 14, pay: { 3: 0.054, 4: 0.13, 5: 0.30 } }
     ];
     const SYM_MAP = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
     const TOTAL_WEIGHT = SYMBOLS.reduce((a, b) => a + b.weight, 0);
@@ -348,8 +350,8 @@
 
     function randomCell(col, forceScatter = false) {
       if (forceScatter) return { id: 'SC', golden: false, type: 'SC' };
-      // Scatter chance ~4.8% per cell (max 1 per reel checked later)
-      if (Math.random() < 0.042) return { id: 'SC', golden: false, type: 'SC' };
+      // Calibrated Scatter density (~1% natural 3+ Scatter trigger rate)
+      if (Math.random() < 0.022) return { id: 'SC', golden: false, type: 'SC' };
       let r = Math.random() * TOTAL_WEIGHT;
       let chosen = SYMBOLS[SYMBOLS.length - 1];
       for (const s of SYMBOLS) {
@@ -357,7 +359,7 @@
         if (r <= 0) { chosen = s; break; }
       }
       // Golden cards appear on reels 2, 3, 4 (col indices 1, 2, 3)
-      const isGolden = (col >= 1 && col <= 3) && Math.random() < (state.freeSpins > 0 ? 0.36 : 0.24);
+      const isGolden = (col >= 1 && col <= 3) && Math.random() < (state.freeSpins > 0 ? 0.18 : 0.10);
       return { id: chosen.id, golden: isGolden, type: 'normal' };
     }
 
@@ -432,7 +434,7 @@
       } else {
         const sym = SYM_MAP[cell.id];
         if (cell.golden) cls += ' golden';
-        const isFace = ['A', 'K', 'Q', 'J'].includes(sym.id);
+        const isFace = ['A', 'K', 'Q', 'J', '10', '9'].includes(sym.id);
         inner = `
           <span class="absolute top-1 left-1.5 text-[10px] sm:text-xs font-black leading-none" style="color:${sym.color}">${sym.label}</span>
           <span class="absolute bottom-1 right-1.5 text-[10px] sm:text-xs font-black leading-none rotate-180" style="color:${sym.color}">${sym.label}</span>
@@ -543,7 +545,7 @@
       const frameEl = document.getElementById('reelFrame');
 
       if (isBuyBonus) {
-        const bonusCost = bet * 50;
+        const bonusCost = bet * 32;
         if (!bridge.debit(bonusCost)) {
           document.getElementById('cascadeInfo').textContent = `Need ${RoyalSDK.formatPHP(bonusCost)} to Buy Free Spins!`;
           sfx.lose();
@@ -656,7 +658,7 @@
           const cell = state.grid[c][r];
           const el = getTileEl(c, r);
           if (cell.type === 'normal' && cell.golden) {
-            const isBig = Math.random() < 0.44;
+            const isBig = Math.random() < 0.22;
             state.grid[c][r] = { id: isBig ? 'BJ' : 'LJ', golden: false, type: isBig ? 'BJ' : 'LJ' };
             if (el) {
               el.classList.add('anim-flip');
@@ -692,7 +694,7 @@
         // Apply Big Joker wild cloning with lightning arcs!
         const clonedTargets = [];
         if (bigJokerTriggers.length > 0) {
-          const cloneCount = 1 + Math.floor(Math.random() * 3) + (bigJokerTriggers.length > 1 ? 1 : 0);
+          const cloneCount = 1 + Math.floor(Math.random() * 2);
           let placed = 0;
           let attempts = 0;
           while (placed < cloneCount && attempts < 24) {

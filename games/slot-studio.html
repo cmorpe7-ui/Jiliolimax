@@ -181,10 +181,28 @@
       auto: false,
       spinning: false,
       grid: [],
-      multReel: [2, 5, 1],
+      multReel: [2, 1, 3],
       comboIdx: 0,
-      jackpots: CFG.jackpots ? { ...CFG.jackpots } : null
+      jpSeed: { grand: 0, major: 0, minor: 0, mini: 0 }
     };
+
+    function getJackpots() {
+      if (!CFG.jackpotMults) return null;
+      const b = BETS[state.betIdx];
+      return {
+        grand: Number((b * CFG.jackpotMults.grand + state.jpSeed.grand).toFixed(2)),
+        major: Number((b * CFG.jackpotMults.major + state.jpSeed.major).toFixed(2)),
+        minor: Number((b * CFG.jackpotMults.minor + state.jpSeed.minor).toFixed(2)),
+        mini:  Number((b * CFG.jackpotMults.mini  + state.jpSeed.mini).toFixed(2))
+      };
+    }
+
+    function pickWeighted(list) {
+      const tot = list.reduce((a, x) => a + x.w, 0);
+      let r = Math.random() * tot;
+      for (const x of list) { r -= x.w; if (r <= 0) return x.v; }
+      return list[list.length - 1].v;
+    }
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -200,17 +218,17 @@
 
     function randomCell(col, forceOrb = false) {
       if (CFG.engine === 'progressive_holdspin') {
-        if (forceOrb || Math.random() < 0.13) {
+        if (forceOrb || Math.random() < 0.084) {
           const r = Math.random();
-          let orbType = 'cash', val = [1, 2, 3, 5, 8, 10, 15, 25][Math.floor(Math.random() * 8)];
-          if (r < 0.015) { orbType = 'major'; val = 0; }
-          else if (r < 0.06) { orbType = 'minor'; val = 0; }
-          else if (r < 0.16) { orbType = 'mini'; val = 0; }
+          let orbType = 'cash', val = [1, 1.5, 2, 2.5, 3, 4, 5][Math.floor(Math.random() * 7)];
+          if (r < 0.005) { orbType = 'major'; val = 0; }
+          else if (r < 0.025) { orbType = 'minor'; val = 0; }
+          else if (r < 0.08) { orbType = 'mini'; val = 0; }
           return { type: 'orb', orbType, mult: val };
         }
       }
       const s = pickSym();
-      const golden = CFG.engine === 'cascade_ways' && col >= 1 && col <= 3 && Math.random() < 0.25;
+      const golden = CFG.engine === 'cascade_ways' && col >= 1 && col <= 3 && Math.random() < 0.10;
       return { type: s.wild ? 'wild' : 'sym', id: s.id, golden };
     }
 
@@ -230,18 +248,19 @@
 
     function renderTopFeatureBar() {
       const bar = document.getElementById('topFeatureBar');
-      if (CFG.engine === 'progressive_holdspin' && state.jackpots) {
+      const jps = getJackpots();
+      if (CFG.engine === 'progressive_holdspin' && jps) {
         bar.innerHTML = `
           <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
             ${[
-              { k: 'grand', lbl: 'GRAND', cls: 'border-amber-400/70 bg-gradient-to-b from-amber-900/60 to-[#111827] text-amber-300' },
-              { k: 'major', lbl: 'MAJOR', cls: 'border-rose-400/60 bg-gradient-to-b from-rose-900/50 to-[#111827] text-rose-300' },
-              { k: 'minor', lbl: 'MINOR', cls: 'border-sky-400/50 bg-gradient-to-b from-sky-900/40 to-[#111827] text-sky-300' },
-              { k: 'mini',  lbl: 'MINI',  cls: 'border-emerald-400/50 bg-gradient-to-b from-emerald-900/40 to-[#111827] text-emerald-300' }
+              { k: 'grand', lbl: 'GRAND (800x)', cls: 'border-amber-400/70 bg-gradient-to-b from-amber-900/60 to-[#111827] text-amber-300' },
+              { k: 'major', lbl: 'MAJOR (120x)', cls: 'border-rose-400/60 bg-gradient-to-b from-rose-900/50 to-[#111827] text-rose-300' },
+              { k: 'minor', lbl: 'MINOR (35x)',  cls: 'border-sky-400/50 bg-gradient-to-b from-sky-900/40 to-[#111827] text-sky-300' },
+              { k: 'mini',  lbl: 'MINI (12x)',   cls: 'border-emerald-400/50 bg-gradient-to-b from-emerald-900/40 to-[#111827] text-emerald-300' }
             ].map(j => `
               <div class="rounded-xl border px-2 py-1.5 text-center ${j.cls}">
                 <div class="text-[9px] font-black tracking-wider uppercase">${j.lbl}</div>
-                <div id="jp-${j.k}" class="mono text-[11px] sm:text-xs font-extrabold text-white truncate">${RoyalSDK.formatPHP(state.jackpots[j.k])}</div>
+                <div id="jp-${j.k}" class="mono text-[11px] sm:text-xs font-extrabold text-white truncate">${RoyalSDK.formatPHP(jps[j.k])}</div>
               </div>
             `).join('')}
           </div>`;
@@ -427,7 +446,7 @@
           for (let r = 0; r < ROWS; r++) {
             if (state.grid[c][r].type === 'orb') {
               orbCount++;
-            } else if (Math.random() < 0.23) {
+            } else if (Math.random() < 0.085) {
               state.grid[c][r] = randomCell(c, true);
               landedNew = true;
               orbCount++;
@@ -450,8 +469,9 @@
             sfx.pop(idx + 3);
           });
         }
+        const curJps = getJackpots();
         if (orbCount === COLS * ROWS) {
-          const grandWin = state.jackpots.grand;
+          const grandWin = curJps.grand;
           await showWinBanner(grandWin, 'GRAND JACKPOT!', 'Full Hold & Spin Board!');
           counter.classList.add('hidden');
           return grandWin;
@@ -464,6 +484,7 @@
         }
       }
 
+      const finalJps = getJackpots();
       let bonusTotal = 0;
       for (let c = 0; c < COLS; c++) {
         for (let r = 0; r < ROWS; r++) {
@@ -472,9 +493,9 @@
             const el = getCellEl(c, r);
             if (el) fx.burstEl(el, '#fde047', 10);
             if (cell.orbType === 'cash') bonusTotal += bet * cell.mult;
-            else if (cell.orbType === 'mini') bonusTotal += state.jackpots.mini;
-            else if (cell.orbType === 'minor') bonusTotal += state.jackpots.minor;
-            else if (cell.orbType === 'major') bonusTotal += state.jackpots.major;
+            else if (cell.orbType === 'mini') bonusTotal += finalJps.mini;
+            else if (cell.orbType === 'minor') bonusTotal += finalJps.minor;
+            else if (cell.orbType === 'major') bonusTotal += finalJps.major;
           }
         }
       }
@@ -484,7 +505,7 @@
     }
 
     async function runFortuneTigerRespin(bet) {
-      const targetSym = CFG.symbols[1 + Math.floor(Math.random() * 4)];
+      const targetSym = CFG.symbols[2 + Math.floor(Math.random() * 5)];
       const counter = document.getElementById('featureCounter');
       const stageEl = document.getElementById('reelContainer');
       counter.classList.remove('hidden');
@@ -496,21 +517,21 @@
 
       state.grid = genGrid();
       for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
-        if (Math.random() < 0.45) state.grid[c][r] = { type: 'sym', id: targetSym.id };
+        if (Math.random() < 0.30) state.grid[c][r] = { type: 'sym', id: targetSym.id };
         else state.grid[c][r] = { type: 'sym', id: 'S6' };
       }
       renderGrid('anim-drop');
 
       let keepGoing = true;
       let loops = 0;
-      while (keepGoing && loops < 5) {
+      while (keepGoing && loops < 4) {
         loops++;
         await sleep(560);
         let added = [];
         for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
           const cell = state.grid[c][r];
-          if (cell.id !== targetSym.id && cell.type !== 'wild' && Math.random() < 0.45) {
-            state.grid[c][r] = Math.random() < 0.22 ? { type: 'wild', id: 'W' } : { type: 'sym', id: targetSym.id };
+          if (cell.id !== targetSym.id && cell.type !== 'wild' && Math.random() < 0.24) {
+            state.grid[c][r] = Math.random() < 0.14 ? { type: 'wild', id: 'W' } : { type: 'sym', id: targetSym.id };
             added.push([c, r]);
           }
         }
@@ -541,7 +562,8 @@
     async function spin(forceFeature = false) {
       if (state.spinning) return;
       const baseBet = BETS[state.betIdx];
-      const cost = forceFeature ? baseBet * 30 : currentBet();
+      const buyMult = CFG.engine === 'progressive_holdspin' ? 65 : 28;
+      const cost = forceFeature ? baseBet * buyMult : currentBet();
       if (!bridge.debit(cost)) {
         state.auto = false;
         updateAutoUI();
@@ -568,9 +590,9 @@
         const pool = state.extraBet ? CFG.extraBetMultipliers : CFG.multipliers;
         await slamRevealGrid(nextGrid);
 
-        // Dramatic spinning 4th multiplier reel slow-down
+        // Dramatic spinning 4th multiplier reel slow-down with calibrated weights
         for (let i = 0; i < 6; i++) {
-          state.multReel = [0, 1, 2].map(() => pool[Math.floor(Math.random() * pool.length)]);
+          state.multReel = [0, 1, 2].map(() => pickWeighted(pool));
           renderGrid();
           sfx.wheelTick();
           await sleep(60 + i * 24);
@@ -592,7 +614,7 @@
           : `Multiplier Reel landed x${centerMult} — Spin again!`;
 
       } else if (CFG.engine === 'reel3x3_respin') {
-        if (forceFeature || Math.random() < 0.14) {
+        if (forceFeature || Math.random() < 0.025) {
           totalWin = await runFortuneTigerRespin(baseBet);
         } else {
           await slamRevealGrid(genGrid());
@@ -721,6 +743,7 @@
       sfx.click();
       state.betIdx = Math.max(0, Math.min(BETS.length - 1, state.betIdx + d));
       document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(currentBet());
+      if (CFG.jackpotMults) renderTopFeatureBar();
     }
 
     function updateAutoUI() {
@@ -753,9 +776,9 @@
       document.getElementById('extraBetBtn').classList.remove('hidden');
       document.getElementById('featureBtnText').textContent = 'Toggle Extra Bet';
     } else if (CFG.engine === 'reel3x3_respin') {
-      document.getElementById('featureBtnText').textContent = 'Buy Tiger Respin (30x)';
+      document.getElementById('featureBtnText').textContent = 'Buy Tiger Respin (28x)';
     } else if (CFG.engine === 'progressive_holdspin') {
-      document.getElementById('featureBtnText').textContent = 'Buy Hold & Spin (30x)';
+      document.getElementById('featureBtnText').textContent = 'Buy Hold & Spin (65x)';
     } else {
       document.getElementById('featureTriggerBtn').classList.add('hidden');
     }
@@ -766,15 +789,16 @@
       document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
     });
 
-    if (state.jackpots) {
+    if (CFG.jackpotMults) {
       setInterval(() => {
-        state.jackpots.grand += Math.random() * 1.4 + 0.1;
-        state.jackpots.major += Math.random() * 0.25 + 0.02;
+        state.jpSeed.grand += Math.random() * 0.35 + 0.03;
+        state.jpSeed.major += Math.random() * 0.08 + 0.01;
+        const jps = getJackpots();
         const gEl = document.getElementById('jp-grand');
         const mEl = document.getElementById('jp-major');
-        if (gEl) gEl.textContent = RoyalSDK.formatPHP(state.jackpots.grand);
-        if (mEl) mEl.textContent = RoyalSDK.formatPHP(state.jackpots.major);
-      }, 220);
+        if (gEl) gEl.textContent = RoyalSDK.formatPHP(jps.grand);
+        if (mEl) mEl.textContent = RoyalSDK.formatPHP(jps.major);
+      }, 280);
     }
 
     if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';

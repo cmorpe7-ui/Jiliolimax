@@ -284,13 +284,19 @@
       winningNum = null;
       document.getElementById('spinBtn').disabled = true;
 
-      // Strike 2-5 Lightning Numbers with real Canvas lightning bolts!
+      // Strike 1-5 weighted Lightning Numbers (exact ~97.1% straight-up RTP)
       lightningMap = {};
-      const multPool = [50, 100, 150, 200, 300, 500];
-      const count = 2 + Math.floor(Math.random() * 4);
+      const pickW = (arr) => {
+        const t = arr.reduce((a, x) => a + x.w, 0);
+        let r = Math.random() * t;
+        for (const x of arr) { r -= x.w; if (r <= 0) return x.v; }
+        return arr[0].v;
+      };
+      const multPool = [{v:50,w:48},{v:100,w:26},{v:150,w:11},{v:200,w:8},{v:300,w:5},{v:500,w:2}];
+      const count = pickW([{v:1,w:10},{v:2,w:30},{v:3,w:35},{v:4,w:20},{v:5,w:5}]);
       while (Object.keys(lightningMap).length < count) {
         const n = Math.floor(Math.random() * 37);
-        lightningMap[n] = multPool[Math.floor(Math.random() * multPool.length)];
+        lightningMap[n] = pickW(multPool);
       }
       sfx.lightning();
       fx.shake(document.body, false);

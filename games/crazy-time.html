@@ -122,9 +122,13 @@
     ];
     const SPOT_MAP = Object.fromEntries(SPOTS.map(s => [s.id, s]));
 
-    // Build interleaved 36-segment wheel for vivid visual readability
+    // Authentic 54-segment Crazy Time wheel distribution (21x1, 13x2, 7x5, 4x10, 4xCF, 2xCH, 2xPK, 1xCT)
     const WHEEL = [];
-    const seq = ['CT','1','2','5','1','CF','1','2','10','1','CH','1','2','5','1','PK','1','2','1','CF','2','5','1','10','1','2','CH','1','5','2','1','PK','2','1','10','CF'];
+    const seq = [
+      'CT','1','2','5','1','2','PK','1','5','1','2','1','CF','1','2','1','10','2',
+      'CH','1','2','1','5','1','CF','1','5','2','10','1','2','1','PK','1','2','1',
+      '5','1','CF','1','10','2','1','CH','1','2','5','1','2','1','CF','2','5','10'
+    ];
     seq.forEach(id => WHEEL.push(SPOT_MAP[id]));
 
     const canvas = document.getElementById('ctWheel');
@@ -245,12 +249,18 @@
         res.textContent = '';
 
         const poolByType = {
-          CF: [4, 7, 10, 15, 25, 40],
-          CH: [5, 10, 15, 25, 50, 75],
-          PK: [8, 12, 20, 35, 60, 100],
-          CT: [20, 35, 50, 100, 150, 200]
+          CF: [{v:4,w:30},{v:6,w:28},{v:10,w:22},{v:15,w:12},{v:25,w:6},{v:40,w:2}],
+          CH: [{v:7,w:25},{v:12,w:28},{v:18,w:22},{v:25,w:14},{v:50,w:8},{v:75,w:3}],
+          PK: [{v:8,w:25},{v:12,w:28},{v:20,w:24},{v:35,w:13},{v:60,w:7},{v:100,w:3}],
+          CT: [{v:15,w:25},{v:25,w:28},{v:40,w:22},{v:60,w:14},{v:100,w:8},{v:200,w:3}]
         };
-        const pool = poolByType[segId] || [5, 10, 20];
+        const pickW = (arr) => {
+          const t = arr.reduce((a, x) => a + x.w, 0);
+          let r = Math.random() * t;
+          for (const x of arr) { r -= x.w; if (r <= 0) return x.v; }
+          return arr[0].v;
+        };
+        const pool = poolByType[segId] || [{v:5,w:50},{v:10,w:50}];
         const names = { CF: 'COIN FLIP', CH: 'CASH HUNT', PK: 'PACHINKO', CT: 'CRAZY TIME MEGA WHEEL' };
         title.textContent = `🎉 ${names[segId]} BONUS!`;
         desc.textContent = `Pick one tile to reveal your multiplier${topMult > 1 ? ` (Top Slot ×${topMult} active!)` : ''}!`;
@@ -270,7 +280,7 @@
           btn.onclick = () => {
             if (picked) return;
             picked = true;
-            const baseMult = pool[Math.floor(Math.random() * pool.length)];
+            const baseMult = pickW(pool);
             const finalMult = baseMult * topMult;
             const win = betAmt * finalMult;
             btn.classList.add('bg-amber-400', 'text-slate-950', 'rfx-pop-in');
@@ -304,25 +314,37 @@
       lastBets = { ...bets };
       document.getElementById('spinBtn').disabled = true;
 
-      // Animated Top Slot roll-in
-      const multChoices = [2, 3, 4, 5, 7, 10, 15, 25];
+      // Animated Top Slot roll-in (authentic ~55% alignment rate, weighted 2x–10x)
+      const multWeighted = [{v:2,w:45},{v:3,w:25},{v:4,w:15},{v:5,w:9},{v:7,w:4},{v:10,w:2}];
+      const pickMultW = () => {
+        const t = multWeighted.reduce((a, x) => a + x.w, 0);
+        let r = Math.random() * t;
+        for (const x of multWeighted) { r -= x.w; if (r <= 0) return x.v; }
+        return 2;
+      };
       for (let i = 0; i < 6; i++) {
         const tmpS = SPOTS[Math.floor(Math.random() * SPOTS.length)];
-        const tmpM = multChoices[Math.floor(Math.random() * multChoices.length)];
         document.getElementById('topSlotSeg').textContent = tmpS.label;
-        document.getElementById('topSlotMult').textContent = tmpM + 'x';
+        document.getElementById('topSlotMult').textContent = pickMultW() + 'x';
         sfx.wheelTick();
         await new Promise(r => setTimeout(r, 65));
       }
-      const topPick = SPOTS[Math.floor(Math.random() * SPOTS.length)];
-      topSlot = { id: topPick.id, mult: multChoices[Math.floor(Math.random() * multChoices.length)] };
-      document.getElementById('topSlotSeg').textContent = topPick.label;
-      document.getElementById('topSlotMult').textContent = topSlot.mult + 'x';
-      fx.burstEl(document.getElementById('topSlotMult'), '#fde047', 16);
-      sfx.lightning();
+      const aligned = Math.random() < 0.55;
+      if (aligned) {
+        const topPick = SPOTS[Math.floor(Math.random() * SPOTS.length)];
+        topSlot = { id: topPick.id, mult: pickMultW() };
+        document.getElementById('topSlotSeg').textContent = topPick.label;
+        document.getElementById('topSlotMult').textContent = topSlot.mult + 'x';
+        fx.burstEl(document.getElementById('topSlotMult'), '#fde047', 16);
+        sfx.lightning();
+        document.getElementById('statusText').textContent = `Top Slot MATCHED: ${topPick.label} ×${topSlot.mult}! Wheel spinning...`;
+      } else {
+        topSlot = { id: null, mult: 1 };
+        document.getElementById('topSlotSeg').textContent = 'NO MATCH';
+        document.getElementById('topSlotMult').textContent = '—';
+        document.getElementById('statusText').textContent = 'Top Slot missed — Wheel spinning...';
+      }
       renderBetGrid();
-
-      document.getElementById('statusText').textContent = `Top Slot: ${topPick.label} ×${topSlot.mult}! Wheel spinning...`;
 
       const targetIdx = Math.floor(Math.random() * WHEEL.length);
       const slice = (Math.PI * 2) / WHEEL.length;
