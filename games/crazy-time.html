@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crazy Time — EVO Live Game Show</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.25), transparent 55%), #0a0c16;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .ct-spot { transition: transform 0.14s ease, box-shadow 0.2s ease; }
+    .ct-spot:active { transform: scale(0.97); }
+    .ct-spot.winner { box-shadow: 0 0 0 3px #fde047, 0 0 22px rgba(250, 204, 21, 0.85); }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#111827]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-400/50 text-amber-300 flex items-center justify-center"><i class="fa-solid fa-dharmachakra"></i></div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">CRAZY <span class="text-amber-300">TIME</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">Top Slot Multiplier • 4 Interactive Bonus Rounds</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-2.5 sm:p-3 gap-2 max-w-5xl w-full mx-auto overflow-y-auto">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center flex-1">
+      <!-- WHEEL STAGE -->
+      <div class="md:col-span-6 flex flex-col items-center justify-center bg-[#111526] border border-[#243044] rounded-2xl p-3 relative">
+        <!-- Top Slot -->
+        <div class="flex items-center gap-2 bg-[#080b14] border border-amber-400/40 rounded-xl px-3 py-1 mb-2 text-xs">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Top Slot:</span>
+          <span id="topSlotSeg" class="font-black text-white">—</span>
+          <span class="text-slate-500">×</span>
+          <span id="topSlotMult" class="mono font-black text-amber-300">—</span>
+        </div>
+        <div class="relative">
+          <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[16px] border-t-amber-300 drop-shadow"></div>
+          <canvas id="ctWheel" width="250" height="250" class="w-[215px] sm:w-[245px] h-[215px] sm:h-[245px]"></canvas>
+        </div>
+        <div id="statusText" class="text-xs font-bold text-amber-300 mt-1.5 text-center">Bet on numbers or bonus rounds, then spin the wheel!</div>
+      </div>
+
+      <!-- BETTING GRID + HISTORY -->
+      <div class="md:col-span-6 flex flex-col gap-2.5 h-full justify-between">
+        <div id="betGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1"></div>
+        <div class="bg-[#111526] border border-[#243044] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[10px] uppercase font-bold text-slate-400 shrink-0">History</span>
+          <div id="historyRow" class="flex items-center gap-1.5 overflow-x-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHIP RACK & ACTIONS -->
+    <section class="bg-[#111827]/95 border border-[#243044] rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="chipRack" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1 text-right">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Bet</div>
+          <div id="totalBetDisplay" class="mono text-xs font-extrabold text-white">₱0.00</div>
+        </div>
+        <button onclick="clearBets()" class="px-3 py-2 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-slate-300">Clear</button>
+        <button onclick="rebet()" class="px-3 py-2 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-amber-300">Rebet</button>
+        <button id="spinBtn" onclick="spinCrazyWheel()" class="gold-btn px-6 py-2 rounded-xl font-black text-sm shadow-lg flex items-center gap-2 disabled:opacity-50">
+          <i class="fa-solid fa-play"></i> SPIN WHEEL
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- INTERACTIVE BONUS MODAL -->
+  <div id="bonusModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border-2 border-amber-400 rounded-2xl max-w-md w-full p-5 text-center space-y-4 shadow-2xl">
+      <div id="bonusTitle" class="text-xl font-black text-amber-300 uppercase">BONUS ROUND!</div>
+      <p id="bonusDesc" class="text-xs text-slate-300"></p>
+      <div id="bonusStage" class="grid grid-cols-3 gap-2.5"></div>
+      <div id="bonusResult" class="mono text-lg font-black text-emerald-400 min-h-[28px]"></div>
+    </div>
+  </div>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'crazy-time' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+    const CHIPS = [10, 50, 100, 500, 1000];
+
+    const SPOTS = [
+      { id: '1',  label: '1',  sub: '1:1',   color: '#38bdf8', text: '#082f49', weight: 14 },
+      { id: '2',  label: '2',  sub: '2:1',   color: '#facc15', text: '#422006', weight: 10 },
+      { id: '5',  label: '5',  sub: '5:1',   color: '#ec4899', text: '#ffffff', weight: 6 },
+      { id: '10', label: '10', sub: '10:1',  color: '#a855f7', text: '#ffffff', weight: 4 },
+      { id: 'CF', label: 'COIN FLIP',  sub: 'Bonus', color: '#2563eb', text: '#ffffff', weight: 4, bonus: true },
+      { id: 'CH', label: 'CASH HUNT',  sub: 'Bonus', color: '#10b981', text: '#052e16', weight: 3, bonus: true },
+      { id: 'PK', label: 'PACHINKO',   sub: 'Bonus', color: '#f43f5e', text: '#ffffff', weight: 3, bonus: true },
+      { id: 'CT', label: 'CRAZY TIME', sub: 'Mega',  color: '#dc2626', text: '#fef08a', weight: 2, bonus: true }
+    ];
+    const SPOT_MAP = Object.fromEntries(SPOTS.map(s => [s.id, s]));
+
+    // Build interleaved 36-segment wheel for vivid visual readability
+    const WHEEL = [];
+    const seq = ['CT','1','2','5','1','CF','1','2','10','1','CH','1','2','5','1','PK','1','2','1','CF','2','5','1','10','1','2','CH','1','5','2','1','PK','2','1','10','CF'];
+    seq.forEach(id => WHEEL.push(SPOT_MAP[id]));
+
+    const canvas = document.getElementById('ctWheel');
+    const ctx = canvas.getContext('2d');
+
+    let selectedChip = 50;
+    let bets = {};
+    let lastBets = {};
+    let spinning = false;
+    let angle = 0;
+    let topSlot = { id: null, mult: 1 };
+    let history = [];
+
+    function drawWheel() {
+      const cx = canvas.width / 2, cy = canvas.height / 2, R = 114;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const slice = (Math.PI * 2) / WHEEL.length;
+      WHEEL.forEach((seg, i) => {
+        const a0 = angle + i * slice - Math.PI / 2 - slice / 2;
+        const a1 = a0 + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.strokeStyle = '#0b0f17';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a0 + slice / 2);
+        ctx.fillStyle = seg.text;
+        ctx.font = '900 9px Plus Jakarta Sans';
+        ctx.textAlign = 'right';
+        ctx.fillText(seg.bonus ? seg.id : seg.label, R - 8, 3);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0f17';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fde047';
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 10px Plus Jakarta Sans';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CRAZY', cx, cy - 5);
+      ctx.fillText('TIME', cx, cy + 7);
+    }
+
+    function totalBet() { return Object.values(bets).reduce((a, b) => a + b, 0); }
+
+    function renderChips() {
+      document.getElementById('chipRack').innerHTML = CHIPS.map(v => `
+        <button onclick="selectChip(${v})" class="mono px-2.5 py-1.5 rounded-full text-[11px] font-black border-2 transition ${
+          selectedChip === v ? 'bg-amber-400 text-slate-950 border-yellow-100 scale-105' : 'bg-[#161f2e] text-slate-200 border-[#334155]'
+        }">₱${v >= 1000 ? '1k' : v}</button>
+      `).join('');
+    }
+    function selectChip(v) { sfx.chip(); selectedChip = v; renderChips(); }
+
+    function renderBetGrid(winId = null) {
+      document.getElementById('betGrid').innerHTML = SPOTS.map(s => {
+        const amt = bets[s.id] || 0;
+        const boosted = topSlot.id === s.id;
+        return `
+          <button onclick="placeBet('${s.id}')" class="ct-spot relative rounded-xl p-2.5 border-2 flex flex-col items-center justify-center ${winId === s.id ? 'winner' : ''}"
+            style="background: linear-gradient(145deg, ${s.color}, ${s.color}bb); border-color: ${boosted ? '#fef08a' : 'rgba(255,255,255,0.25)'}; color:${s.text};">
+            ${boosted ? `<span class="mono absolute top-1 right-1 px-1.5 rounded bg-black/80 text-amber-300 text-[9px] font-black">×${topSlot.mult}</span>` : ''}
+            <span class="text-xs sm:text-sm font-black leading-tight text-center">${s.label}</span>
+            <span class="text-[10px] font-bold opacity-80">${s.sub}</span>
+            ${amt > 0 ? `<span class="mono mt-1 px-2 py-0.5 rounded-full bg-black/80 text-amber-300 text-[10px] font-black">₱${amt}</span>` : ''}
+          </button>`;
+      }).join('');
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(totalBet());
+    }
+
+    function placeBet(id) {
+      if (spinning) return;
+      if (!bridge.debit(selectedChip)) {
+        document.getElementById('statusText').textContent = 'Insufficient balance!';
+        sfx.lose(); return;
+      }
+      sfx.chip();
+      bets[id] = (bets[id] || 0) + selectedChip;
+      renderBetGrid();
+    }
+
+    function clearBets() {
+      if (spinning) return;
+      const t = totalBet();
+      if (t > 0) { bridge.credit(t); bets = {}; sfx.click(); renderBetGrid(); }
+    }
+
+    function rebet() {
+      if (spinning || !Object.keys(lastBets).length) return;
+      clearBets();
+      const needed = Object.values(lastBets).reduce((a, b) => a + b, 0);
+      if (!bridge.debit(needed)) { sfx.lose(); return; }
+      bets = { ...lastBets };
+      sfx.chip();
+      renderBetGrid();
+    }
+
+    function playInteractiveBonus(segId, betAmt, topMult) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('bonusModal');
+        const title = document.getElementById('bonusTitle');
+        const desc = document.getElementById('bonusDesc');
+        const stage = document.getElementById('bonusStage');
+        const res = document.getElementById('bonusResult');
+        res.textContent = '';
+
+        const poolByType = {
+          CF: [4, 7, 10, 15, 25, 40],
+          CH: [5, 10, 15, 25, 50, 75],
+          PK: [8, 12, 20, 35, 60, 100],
+          CT: [20, 35, 50, 100, 150, 200]
+        };
+        const pool = poolByType[segId] || [5, 10, 20];
+        const names = { CF: 'COIN FLIP', CH: 'CASH HUNT', PK: 'PACHINKO', CT: 'CRAZY TIME MEGA WHEEL' };
+        title.textContent = `🎉 ${names[segId]} BONUS!`;
+        desc.textContent = `Pick one tile to reveal your multiplier${topMult > 1 ? ` (Top Slot ×${topMult} active!)` : ''}!`;
+
+        const icons = segId === 'CF' ? ['RED COIN', 'GOLD COIN', 'BLUE COIN']
+          : segId === 'CT' ? ['GREEN FLAPPER', 'BLUE FLAPPER', 'YELLOW FLAPPER']
+          : ['TARGET 1', 'TARGET 2', 'TARGET 3', 'TARGET 4', 'TARGET 5', 'TARGET 6'];
+
+        let picked = false;
+        stage.innerHTML = icons.map((lbl, idx) => `
+          <button data-idx="${idx}" class="bonus-pick py-4 px-2 rounded-xl bg-[#161f2e] hover:bg-amber-500/20 border-2 border-amber-400/50 text-xs font-black text-white transition">
+            ${lbl}
+          </button>
+        `).join('');
+
+        stage.querySelectorAll('.bonus-pick').forEach(btn => {
+          btn.onclick = () => {
+            if (picked) return;
+            picked = true;
+            const baseMult = pool[Math.floor(Math.random() * pool.length)];
+            const finalMult = baseMult * topMult;
+            const win = betAmt * finalMult;
+            btn.classList.add('bg-amber-400', 'text-slate-950', 'rfx-pop-in');
+            btn.textContent = `${finalMult}x!`;
+            res.textContent = `WON ${RoyalSDK.formatPHP(win)} (${finalMult}x)!`;
+            fx.burstEl(btn, ['#fde047', '#ec4899', '#38bdf8'], 28);
+            fx.coinFountain(40);
+            fx.confetti(55);
+            fx.shake(modal, true);
+            sfx.bigWin();
+            setTimeout(() => {
+              modal.classList.add('hidden');
+              resolve(win);
+            }, 1450);
+          };
+        });
+
+        modal.classList.remove('hidden');
+      });
+    }
+
+    async function spinCrazyWheel() {
+      if (spinning) return;
+      const staked = totalBet();
+      if (staked <= 0) {
+        document.getElementById('statusText').textContent = 'Place chips on 1, 2, 5, 10 or a Bonus Round first!';
+        sfx.lose(); return;
+      }
+
+      spinning = true;
+      lastBets = { ...bets };
+      document.getElementById('spinBtn').disabled = true;
+
+      // Animated Top Slot roll-in
+      const multChoices = [2, 3, 4, 5, 7, 10, 15, 25];
+      for (let i = 0; i < 6; i++) {
+        const tmpS = SPOTS[Math.floor(Math.random() * SPOTS.length)];
+        const tmpM = multChoices[Math.floor(Math.random() * multChoices.length)];
+        document.getElementById('topSlotSeg').textContent = tmpS.label;
+        document.getElementById('topSlotMult').textContent = tmpM + 'x';
+        sfx.wheelTick();
+        await new Promise(r => setTimeout(r, 65));
+      }
+      const topPick = SPOTS[Math.floor(Math.random() * SPOTS.length)];
+      topSlot = { id: topPick.id, mult: multChoices[Math.floor(Math.random() * multChoices.length)] };
+      document.getElementById('topSlotSeg').textContent = topPick.label;
+      document.getElementById('topSlotMult').textContent = topSlot.mult + 'x';
+      fx.burstEl(document.getElementById('topSlotMult'), '#fde047', 16);
+      sfx.lightning();
+      renderBetGrid();
+
+      document.getElementById('statusText').textContent = `Top Slot: ${topPick.label} ×${topSlot.mult}! Wheel spinning...`;
+
+      const targetIdx = Math.floor(Math.random() * WHEEL.length);
+      const slice = (Math.PI * 2) / WHEEL.length;
+      const startAngle = angle;
+      const desiredMod = (-targetIdx * slice) % (Math.PI * 2);
+      const curMod = startAngle % (Math.PI * 2);
+      let delta = desiredMod - curMod;
+      if (delta < 0) delta += Math.PI * 2;
+      const endAngle = startAngle + Math.PI * 8 + delta;
+      let lastSegIdx = -1;
+
+      await new Promise(resolve => {
+        const start = performance.now();
+        const dur = 2800;
+        function frame(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3.2);
+          angle = startAngle + (endAngle - startAngle) * ease;
+          const segStep = Math.floor(angle / slice);
+          if (segStep !== lastSegIdx) {
+            lastSegIdx = segStep;
+            sfx.wheelTick();
+          }
+          drawWheel();
+          if (t < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+
+      const landed = WHEEL[targetIdx];
+      fx.burstEl(canvas, [landed.color, '#fde047', '#ffffff'], 24);
+      history.unshift(landed);
+      if (history.length > 12) history.pop();
+      document.getElementById('historyRow').innerHTML = history.map(h => `
+        <span class="px-2 py-0.5 rounded-lg text-[10px] font-black shrink-0" style="background:${h.color};color:${h.text}">${h.bonus ? h.id : h.label}</span>
+      `).join('');
+
+      renderBetGrid(landed.id);
+
+      const betOnWinner = bets[landed.id] || 0;
+      const appliedTop = topSlot.id === landed.id ? topSlot.mult : 1;
+      let totalReturn = 0;
+
+      if (betOnWinner > 0) {
+        if (landed.bonus) {
+          totalReturn = await playInteractiveBonus(landed.id, betOnWinner, appliedTop);
+        } else {
+          const numVal = parseInt(landed.id, 10);
+          totalReturn = betOnWinner * (numVal * appliedTop + 1);
+        }
+        const oldBal = bridge.balance;
+        bridge.credit(totalReturn);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 600);
+        fx.bump(document.getElementById('balanceDisplay'));
+        fx.floatEl(canvas, `+${RoyalSDK.formatPHP(totalReturn)}`, '#fef08a', 26);
+        document.getElementById('statusText').textContent = `🎉 LANDED ${landed.label}! Paid ${RoyalSDK.formatPHP(totalReturn)}!`;
+        if (!landed.bonus) {
+          if (totalReturn >= staked * 5) { fx.shake(document.body, true); fx.coinFountain(36); fx.confetti(45); sfx.bigWin(); }
+          else { fx.coinFountain(16); sfx.win(); }
+        }
+      } else {
+        document.getElementById('statusText').textContent = `Wheel landed on ${landed.label}. Try Rebet or cover a Bonus!`;
+        sfx.lose();
+      }
+
+      bets = {};
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(0);
+      spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    renderChips();
+    renderBetGrid();
+    drawWheel();
+  </script>
+</body>
+</html>

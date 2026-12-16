@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Baccarat — EVO Live Table</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 10%, rgba(16, 185, 129, 0.22), transparent 55%), #07100e;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .playing-card {
+      width: 58px; height: 82px; border-radius: 9px;
+      background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      animation: dealIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes dealIn {
+      0% { transform: translateY(-34px) scale(0.8) rotateY(85deg); opacity: 0; }
+      70% { transform: translateY(3px) scale(1.04) rotateY(0deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .bet-box { transition: transform 0.14s ease, box-shadow 0.2s ease; }
+    .bet-box:active { transform: scale(0.98); }
+    .bet-box.winner { box-shadow: 0 0 0 3px #fde047, 0 0 24px rgba(250, 204, 21, 0.75); }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#0d1917]/95 border-b border-emerald-900/60 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-black text-xs">9♥</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">SPEED <span class="text-emerald-400">BACCARAT</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">EVO Live • Punto Banco 3rd-Card Rules • 98.9% RTP</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#07100e] border border-emerald-900/70 rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#11221e] border border-emerald-900/70 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-3 gap-2.5 max-w-5xl w-full mx-auto overflow-y-auto">
+    <!-- TABLE FELT: PLAYER VS BANKER -->
+    <section class="flex-1 min-h-[190px] rounded-2xl border-2 border-emerald-800/60 bg-gradient-to-b from-[#0b2a22] to-[#081b16] p-3 sm:p-4 flex flex-col justify-between shadow-inner">
+      <div class="flex items-center justify-between text-xs">
+        <span id="statusText" class="font-bold text-amber-300">Place chips on Player, Banker, Tie, or Pairs, then press DEAL!</span>
+        <span id="shoeInfo" class="mono text-[11px] text-emerald-300/80">8-Deck Shoe</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 my-2 items-center">
+        <!-- Player Hand -->
+        <div class="flex flex-col items-center gap-2 bg-blue-950/35 border border-blue-500/30 rounded-2xl p-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black tracking-wider text-sky-300 uppercase">PLAYER</span>
+            <span id="playerScore" class="mono px-2 py-0.5 rounded-full bg-sky-500 text-slate-950 text-xs font-black">0</span>
+          </div>
+          <div id="playerCards" class="flex items-center justify-center gap-2 min-h-[86px]">
+            <div class="w-[58px] h-[82px] rounded-lg border-2 border-dashed border-sky-400/25"></div>
+            <div class="w-[58px] h-[82px] rounded-lg border-2 border-dashed border-sky-400/25"></div>
+          </div>
+        </div>
+
+        <!-- Banker Hand -->
+        <div class="flex flex-col items-center gap-2 bg-rose-950/35 border border-rose-500/30 rounded-2xl p-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black tracking-wider text-rose-300 uppercase">BANKER</span>
+            <span id="bankerScore" class="mono px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black">0</span>
+          </div>
+          <div id="bankerCards" class="flex items-center justify-center gap-2 min-h-[86px]">
+            <div class="w-[58px] h-[82px] rounded-lg border-2 border-dashed border-rose-400/25"></div>
+            <div class="w-[58px] h-[82px] rounded-lg border-2 border-dashed border-rose-400/25"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAD ROAD SCOREBOARD -->
+      <div class="bg-[#06120f] border border-emerald-900/60 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+        <span class="text-[10px] font-bold uppercase text-slate-400 shrink-0">Bead Road</span>
+        <div id="beadRoad" class="flex items-center gap-1.5 flex-1"></div>
+        <div id="roadStats" class="mono text-[10px] text-slate-400 shrink-0">P:0 B:0 T:0</div>
+      </div>
+    </section>
+
+    <!-- BETTING BOXES -->
+    <section id="betGrid" class="grid grid-cols-5 gap-2"></section>
+
+    <!-- CHIP RACK & ACTIONS -->
+    <section class="bg-[#0d1917]/95 border border-emerald-900/60 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="chipRack" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <div class="bg-[#07100e] border border-emerald-900/60 rounded-xl px-3 py-1 text-right">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Total Bet</div>
+          <div id="totalBetDisplay" class="mono text-xs font-extrabold text-white">₱0.00</div>
+        </div>
+        <button onclick="clearBets()" class="px-3 py-2 rounded-xl bg-[#11221e] border border-emerald-900/60 text-xs font-bold text-slate-300">Clear</button>
+        <button onclick="rebet()" class="px-3 py-2 rounded-xl bg-[#11221e] border border-emerald-900/60 text-xs font-bold text-amber-300">Rebet</button>
+        <button id="dealBtn" onclick="dealHand()" class="gold-btn px-6 py-2 rounded-xl font-black text-sm shadow-lg flex items-center gap-2 disabled:opacity-50">
+          <i class="fa-solid fa-play"></i> DEAL
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'speed-baccarat' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+    const CHIPS = [50, 100, 500, 1000, 5000];
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const SPOTS = [
+      { id: 'p-pair', label: 'P PAIR', pay: '11:1', bg: 'from-blue-900/80 to-blue-950', border: 'border-sky-500/40', text: 'text-sky-200' },
+      { id: 'player', label: 'PLAYER', pay: '1:1',  bg: 'from-blue-600/80 to-blue-800',  border: 'border-sky-400/60', text: 'text-white' },
+      { id: 'tie',    label: 'TIE',    pay: '8:1',  bg: 'from-emerald-600/80 to-emerald-800', border: 'border-emerald-400/60', text: 'text-white' },
+      { id: 'banker', label: 'BANKER', pay: '0.95:1', bg: 'from-rose-600/80 to-rose-800', border: 'border-rose-400/60', text: 'text-white' },
+      { id: 'b-pair', label: 'B PAIR', pay: '11:1', bg: 'from-rose-900/80 to-rose-950', border: 'border-rose-500/40', text: 'text-rose-200' }
+    ];
+
+    let shoe = [];
+    let selectedChip = 100;
+    let bets = {};
+    let lastBets = {};
+    let dealing = false;
+    let road = [];
+
+    function buildShoe() {
+      shoe = [];
+      for (let d = 0; d < 8; d++) {
+        for (const s of SUITS) for (const r of RANKS) shoe.push({ rank: r, suit: s });
+      }
+      for (let i = shoe.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shoe[i], shoe[j]] = [shoe[j], shoe[i]];
+      }
+      document.getElementById('shoeInfo').textContent = `Shoe: ${shoe.length} cards`;
+    }
+
+    function drawCard() {
+      if (shoe.length < 24) buildShoe();
+      const c = shoe.pop();
+      document.getElementById('shoeInfo').textContent = `Shoe: ${shoe.length} cards`;
+      return c;
+    }
+
+    function cardVal(c) {
+      if (c.rank === 'A') return 1;
+      if (['10', 'J', 'Q', 'K'].includes(c.rank)) return 0;
+      return parseInt(c.rank, 10);
+    }
+    function handVal(hand) { return hand.reduce((a, c) => a + cardVal(c), 0) % 10; }
+
+    function cardHTML(c) {
+      const red = c.suit === '♥' || c.suit === '♦';
+      const col = red ? '#e11d48' : '#0f172a';
+      return `
+        <div class="playing-card" style="color:${col}">
+          <span class="absolute top-1 left-1.5 text-[10px] font-black leading-none">${c.rank}</span>
+          <span class="text-2xl font-black leading-none">${c.suit}</span>
+          <span class="text-xs font-black mt-0.5">${c.rank}</span>
+        </div>`;
+    }
+
+    function totalBet() { return Object.values(bets).reduce((a, b) => a + b, 0); }
+
+    function renderChips() {
+      document.getElementById('chipRack').innerHTML = CHIPS.map(v => `
+        <button onclick="selectChip(${v})" class="mono px-2.5 py-1.5 rounded-full text-[11px] font-black border-2 transition ${
+          selectedChip === v ? 'bg-amber-400 text-slate-950 border-yellow-100 scale-105' : 'bg-[#11221e] text-slate-200 border-emerald-900'
+        }">₱${v >= 1000 ? (v/1000)+'k' : v}</button>
+      `).join('');
+    }
+    function selectChip(v) { sfx.chip(); selectedChip = v; renderChips(); }
+
+    function renderBetGrid(winners = []) {
+      document.getElementById('betGrid').innerHTML = SPOTS.map(s => {
+        const amt = bets[s.id] || 0;
+        return `
+          <button onclick="placeBet('${s.id}')" class="bet-box rounded-xl p-2 sm:p-2.5 bg-gradient-to-b ${s.bg} border ${s.border} ${s.text} flex flex-col items-center justify-center ${winners.includes(s.id) ? 'winner' : ''}">
+            <span class="text-[11px] sm:text-xs font-black">${s.label}</span>
+            <span class="mono text-[10px] opacity-80">${s.pay}</span>
+            ${amt > 0 ? `<span class="mono mt-1 px-2 py-0.5 rounded-full bg-black/80 text-amber-300 text-[10px] font-black">₱${amt}</span>` : ''}
+          </button>`;
+      }).join('');
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(totalBet());
+    }
+
+    function placeBet(id) {
+      if (dealing) return;
+      if (!bridge.debit(selectedChip)) {
+        document.getElementById('statusText').textContent = 'Insufficient PHP balance!';
+        sfx.lose(); return;
+      }
+      sfx.chip();
+      bets[id] = (bets[id] || 0) + selectedChip;
+      renderBetGrid();
+    }
+
+    function clearBets() {
+      if (dealing) return;
+      const t = totalBet();
+      if (t > 0) { bridge.credit(t); bets = {}; sfx.click(); renderBetGrid(); }
+    }
+
+    function rebet() {
+      if (dealing || !Object.keys(lastBets).length) return;
+      clearBets();
+      const needed = Object.values(lastBets).reduce((a, b) => a + b, 0);
+      if (!bridge.debit(needed)) { sfx.lose(); return; }
+      bets = { ...lastBets };
+      sfx.chip();
+      renderBetGrid();
+    }
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+    async function dealHand() {
+      if (dealing) return;
+      const staked = totalBet();
+      if (staked <= 0) {
+        document.getElementById('statusText').textContent = 'Place chips on Player, Banker, or Tie first!';
+        sfx.lose(); return;
+      }
+      dealing = true;
+      lastBets = { ...bets };
+      document.getElementById('dealBtn').disabled = true;
+      document.getElementById('statusText').textContent = 'Dealing cards...';
+
+      const pHand = [];
+      const bHand = [];
+      document.getElementById('playerCards').innerHTML = '';
+      document.getElementById('bankerCards').innerHTML = '';
+
+      // Initial 4 cards: P1, B1, P2, B2
+      for (const side of ['p', 'b', 'p', 'b']) {
+        const c = drawCard();
+        sfx.card();
+        if (side === 'p') {
+          pHand.push(c);
+          document.getElementById('playerCards').innerHTML = pHand.map(cardHTML).join('');
+          document.getElementById('playerScore').textContent = handVal(pHand);
+        } else {
+          bHand.push(c);
+          document.getElementById('bankerCards').innerHTML = bHand.map(cardHTML).join('');
+          document.getElementById('bankerScore').textContent = handVal(bHand);
+        }
+        await wait(240);
+      }
+
+      let pScore = handVal(pHand);
+      let bScore = handVal(bHand);
+      const natural = pScore >= 8 || bScore >= 8;
+
+      if (!natural) {
+        let pThird = null;
+        if (pScore <= 5) {
+          pThird = drawCard();
+          pHand.push(pThird);
+          sfx.card();
+          document.getElementById('playerCards').innerHTML = pHand.map(cardHTML).join('');
+          pScore = handVal(pHand);
+          document.getElementById('playerScore').textContent = pScore;
+          await wait(320);
+        }
+
+        let bankerDraws = false;
+        if (!pThird) {
+          bankerDraws = bScore <= 5;
+        } else {
+          const tv = cardVal(pThird);
+          if (bScore <= 2) bankerDraws = true;
+          else if (bScore === 3 && tv !== 8) bankerDraws = true;
+          else if (bScore === 4 && tv >= 2 && tv <= 7) bankerDraws = true;
+          else if (bScore === 5 && tv >= 4 && tv <= 7) bankerDraws = true;
+          else if (bScore === 6 && (tv === 6 || tv === 7)) bankerDraws = true;
+        }
+
+        if (bankerDraws) {
+          bHand.push(drawCard());
+          sfx.card();
+          document.getElementById('bankerCards').innerHTML = bHand.map(cardHTML).join('');
+          bScore = handVal(bHand);
+          document.getElementById('bankerScore').textContent = bScore;
+          await wait(320);
+        }
+      }
+
+      const winners = [];
+      let payout = 0;
+      const pPair = pHand[0].rank === pHand[1].rank;
+      const bPair = bHand[0].rank === bHand[1].rank;
+      if (pPair) { winners.push('p-pair'); if (bets['p-pair']) payout += bets['p-pair'] * 12; }
+      if (bPair) { winners.push('b-pair'); if (bets['b-pair']) payout += bets['b-pair'] * 12; }
+
+      let outcome = 'T';
+      if (pScore > bScore) {
+        outcome = 'P';
+        winners.push('player');
+        if (bets['player']) payout += bets['player'] * 2;
+      } else if (bScore > pScore) {
+        outcome = 'B';
+        winners.push('banker');
+        if (bets['banker']) payout += Number((bets['banker'] * 1.95).toFixed(2));
+      } else {
+        outcome = 'T';
+        winners.push('tie');
+        if (bets['tie']) payout += bets['tie'] * 9;
+        // Standard Baccarat push on Player/Banker bets when Tie hits
+        if (bets['player']) payout += bets['player'];
+        if (bets['banker']) payout += bets['banker'];
+      }
+
+      road.push(outcome);
+      if (road.length > 26) road.shift();
+      document.getElementById('beadRoad').innerHTML = road.map(o => {
+        const cls = o === 'P' ? 'bg-sky-500 text-slate-950' : o === 'B' ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950';
+        return `<span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${cls}">${o}</span>`;
+      }).join('');
+      const pC = road.filter(x => x === 'P').length, bC = road.filter(x => x === 'B').length, tC = road.filter(x => x === 'T').length;
+      document.getElementById('roadStats').textContent = `P:${pC} B:${bC} T:${tC}`;
+
+      renderBetGrid(winners);
+      const label = outcome === 'P' ? `PLAYER WINS (${pScore} vs ${bScore})` : outcome === 'B' ? `BANKER WINS (${bScore} vs ${pScore})` : `TIE (${pScore} - ${bScore})`;
+      if (payout > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(payout);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 550);
+        fx.bump(document.getElementById('balanceDisplay'));
+        const anchor = outcome === 'P' ? document.getElementById('playerCards') : document.getElementById('bankerCards');
+        fx.burstEl(anchor, outcome === 'P' ? '#38bdf8' : outcome === 'B' ? '#fb7185' : '#34d399', 22);
+        fx.floatEl(anchor, `${natural ? 'NATURAL! ' : ''}+${RoyalSDK.formatPHP(payout)}`, '#fef08a', 24);
+        document.getElementById('statusText').textContent = `${natural ? '✨ NATURAL! ' : ''}${label} — Paid ${RoyalSDK.formatPHP(payout)}!`;
+        if (payout >= staked * 3 || outcome === 'T') {
+          fx.shake(document.body, true);
+          fx.coinFountain(34);
+          fx.confetti(45);
+          sfx.bigWin();
+        } else {
+          fx.coinFountain(16);
+          sfx.win();
+        }
+      } else {
+        document.getElementById('statusText').textContent = `${natural ? 'NATURAL! ' : ''}${label}`;
+        sfx.lose();
+      }
+
+      bets = {};
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(0);
+      dealing = false;
+      document.getElementById('dealBtn').disabled = false;
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    buildShoe();
+    renderChips();
+    renderBetGrid();
+  </script>
+</body>
+</html>

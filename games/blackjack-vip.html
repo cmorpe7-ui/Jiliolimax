@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blackjack VIP — EVO Live Table</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.16), transparent 55%), #090e16;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .card {
+      width: 60px; height: 86px; border-radius: 9px;
+      background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      animation: dealCard 0.24s ease-out;
+    }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 6px, #0f172a 6px, #0f172a 12px);
+      border-color: #f5b942;
+      color: #f5b942;
+    }
+    @keyframes dealCard {
+      0% { transform: translateY(-30px) scale(0.8) rotateY(80deg); opacity: 0; }
+      72% { transform: translateY(3px) scale(1.04) rotateY(0deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotateY(0deg); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#111827]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center mono font-black text-xs">21</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">BLACKJACK <span class="text-amber-300">VIP</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">Blackjack Pays 3:2 • Dealer Stands on All 17 • Hit / Stand / Double / Split</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-3 gap-3 max-w-4xl w-full mx-auto overflow-y-auto">
+    <!-- FELT TABLE -->
+    <section class="flex-1 min-h-[270px] rounded-2xl border-2 border-amber-500/35 bg-gradient-to-b from-[#0f241f] via-[#0a1a17] to-[#081210] p-4 flex flex-col justify-between shadow-inner">
+      <!-- Dealer Area -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-300">DEALER</span>
+          <span id="dealerScore" class="mono px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-xs font-black text-white">0</span>
+        </div>
+        <div id="dealerCards" class="flex items-center justify-center gap-2 min-h-[90px]"></div>
+      </div>
+
+      <!-- Center Banner -->
+      <div class="text-center py-1">
+        <div id="statusText" class="inline-block px-4 py-1.5 rounded-full bg-black/50 border border-amber-400/30 text-xs sm:text-sm font-extrabold text-amber-300">
+          Select chips to place your VIP wager, then press DEAL!
+        </div>
+      </div>
+
+      <!-- Player Hands (supports Split up to 2 hands) -->
+      <div id="playerHandsContainer" class="flex items-center justify-center gap-6 flex-wrap min-h-[115px]"></div>
+    </section>
+
+    <!-- ACTION BAR -->
+    <section class="bg-[#111827]/95 border border-[#243044] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Betting Controls (shown between rounds) -->
+      <div id="betControls" class="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div id="chipRack" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div class="flex items-center gap-2 ml-auto flex-wrap">
+          <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1.5 text-right">
+            <div class="text-[9px] uppercase text-slate-400 font-bold">Wager</div>
+            <div id="wagerDisplay" class="mono text-xs sm:text-sm font-extrabold text-white">₱0.00</div>
+          </div>
+          <button onclick="clearWager()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-slate-300">Clear</button>
+          <button onclick="rebetAndDeal()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-amber-300">Rebet</button>
+          <button id="dealBtn" onclick="startRound()" class="gold-btn px-6 py-2.5 rounded-xl font-black text-sm shadow-lg">DEAL</button>
+        </div>
+      </div>
+
+      <!-- In-Round Play Controls -->
+      <div id="playControls" class="hidden flex items-center justify-center gap-2.5 w-full flex-wrap">
+        <button id="hitBtn" onclick="playerHit()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">HIT</button>
+        <button id="standBtn" onclick="playerStand()" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow-lg transition">STAND</button>
+        <button id="doubleBtn" onclick="playerDouble()" class="px-5 py-2.5 rounded-xl gold-btn font-black text-sm shadow-lg transition disabled:opacity-40">DOUBLE 2x</button>
+        <button id="splitBtn" onclick="playerSplit()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm shadow-lg transition disabled:opacity-40">SPLIT</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'blackjack-vip' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+    const CHIPS = [50, 100, 250, 500, 1000, 5000];
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    let shoe = [];
+    let wager = 0;
+    let lastWager = 100;
+    let phase = 'betting'; // betting | playing | dealer
+    let dealerHand = [];
+    let dealerHidden = true;
+    let hands = []; // [{ cards, bet, done, result }]
+    let activeIdx = 0;
+
+    function buildShoe() {
+      shoe = [];
+      for (let d = 0; d < 6; d++) for (const s of SUITS) for (const r of RANKS) shoe.push({ rank: r, suit: s });
+      for (let i = shoe.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shoe[i], shoe[j]] = [shoe[j], shoe[i]];
+      }
+    }
+    function draw() { if (shoe.length < 25) buildShoe(); return shoe.pop(); }
+
+    function cardNum(r) {
+      if (r === 'A') return 11;
+      if (['K', 'Q', 'J'].includes(r)) return 10;
+      return parseInt(r, 10);
+    }
+
+    function handScore(cards) {
+      let total = 0, aces = 0;
+      for (const c of cards) {
+        total += cardNum(c.rank);
+        if (c.rank === 'A') aces++;
+      }
+      while (total > 21 && aces > 0) { total -= 10; aces--; }
+      return total;
+    }
+
+    function cardHTML(c, hidden = false) {
+      if (hidden) return `<div class="card back"><i class="fa-solid fa-crown text-xl"></i></div>`;
+      const red = c.suit === '♥' || c.suit === '♦';
+      return `
+        <div class="card" style="color:${red ? '#e11d48' : '#0f172a'}">
+          <span class="absolute top-1 left-1.5 text-[10px] font-black leading-none">${c.rank}</span>
+          <span class="text-2xl font-black leading-none">${c.suit}</span>
+          <span class="text-xs font-black mt-0.5">${c.rank}</span>
+        </div>`;
+    }
+
+    function renderChips() {
+      document.getElementById('chipRack').innerHTML = CHIPS.map(v => `
+        <button onclick="addChip(${v})" class="mono px-2.5 py-2 rounded-full text-[11px] font-black border-2 bg-[#161f2e] hover:border-amber-400 text-slate-100 border-[#334155] transition active:scale-95">
+          +₱${v >= 1000 ? (v/1000)+'k' : v}
+        </button>
+      `).join('');
+    }
+
+    function addChip(v) {
+      if (phase !== 'betting') return;
+      if (!bridge.debit(v)) {
+        document.getElementById('statusText').textContent = 'Insufficient PHP balance!';
+        sfx.lose(); return;
+      }
+      sfx.chip();
+      wager += v;
+      document.getElementById('wagerDisplay').textContent = RoyalSDK.formatPHP(wager);
+    }
+
+    function clearWager() {
+      if (phase !== 'betting' || wager <= 0) return;
+      bridge.credit(wager);
+      wager = 0;
+      sfx.click();
+      document.getElementById('wagerDisplay').textContent = RoyalSDK.formatPHP(0);
+    }
+
+    function rebetAndDeal() {
+      if (phase !== 'betting') return;
+      clearWager();
+      if (!bridge.debit(lastWager)) {
+        document.getElementById('statusText').textContent = 'Not enough balance to rebet!';
+        sfx.lose(); return;
+      }
+      wager = lastWager;
+      document.getElementById('wagerDisplay').textContent = RoyalSDK.formatPHP(wager);
+      startRound();
+    }
+
+    function renderTable() {
+      // Dealer
+      const dCards = document.getElementById('dealerCards');
+      dCards.innerHTML = dealerHand.map((c, i) => cardHTML(c, dealerHidden && i === 1)).join('');
+      const dScore = dealerHidden && dealerHand.length ? cardNum(dealerHand[0].rank) : handScore(dealerHand);
+      document.getElementById('dealerScore').textContent = dealerHand.length ? dScore : '0';
+
+      // Player hands
+      const pCont = document.getElementById('playerHandsContainer');
+      pCont.innerHTML = hands.map((h, i) => {
+        const sc = handScore(h.cards);
+        const isActive = phase === 'playing' && i === activeIdx;
+        return `
+          <div class="flex flex-col items-center gap-1.5 px-3 py-2 rounded-2xl border ${isActive ? 'border-amber-400 bg-amber-500/10' : 'border-white/10 bg-black/20'}">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-black uppercase text-slate-300">${hands.length > 1 ? 'HAND ' + (i+1) : 'PLAYER'}</span>
+              <span class="mono px-2 py-0.5 rounded-full text-xs font-black ${sc > 21 ? 'bg-rose-600 text-white' : sc === 21 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-500 text-slate-950'}">${sc}</span>
+              <span class="mono text-[11px] text-amber-300 font-bold">${RoyalSDK.formatPHP(h.bet)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">${h.cards.map(c => cardHTML(c)).join('')}</div>
+            ${h.result ? `<span class="text-[11px] font-black uppercase ${h.result.includes('WIN') || h.result.includes('BLACKJACK') ? 'text-emerald-400' : h.result.includes('PUSH') ? 'text-amber-300' : 'text-rose-400'}">${h.result}</span>` : ''}
+          </div>`;
+      }).join('');
+
+      document.getElementById('betControls').classList.toggle('hidden', phase !== 'betting');
+      document.getElementById('playControls').classList.toggle('hidden', phase !== 'playing');
+
+      if (phase === 'playing') {
+        const h = hands[activeIdx];
+        document.getElementById('doubleBtn').disabled = !(h.cards.length === 2 && bridge.balance >= h.bet);
+        const canSplit = hands.length === 1 && h.cards.length === 2 && cardNum(h.cards[0].rank) === cardNum(h.cards[1].rank) && bridge.balance >= h.bet;
+        document.getElementById('splitBtn').disabled = !canSplit;
+      }
+    }
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+    async function startRound() {
+      if (phase !== 'betting') return;
+      if (wager <= 0) {
+        document.getElementById('statusText').textContent = 'Add chips to place a wager first!';
+        sfx.lose(); return;
+      }
+      lastWager = wager;
+      phase = 'playing';
+      dealerHidden = true;
+      dealerHand = [];
+      hands = [{ cards: [], bet: wager, done: false, result: '' }];
+      activeIdx = 0;
+      wager = 0;
+      document.getElementById('wagerDisplay').textContent = RoyalSDK.formatPHP(0);
+      document.getElementById('statusText').textContent = 'Dealing VIP Blackjack...';
+
+      for (let i = 0; i < 2; i++) {
+        hands[0].cards.push(draw()); sfx.card(); renderTable(); await wait(200);
+        dealerHand.push(draw()); sfx.card(); renderTable(); await wait(200);
+      }
+
+      if (handScore(hands[0].cards) === 21) {
+        await runDealerTurn();
+      } else {
+        document.getElementById('statusText').textContent = 'Your turn — Choose HIT, STAND, DOUBLE, or SPLIT.';
+        renderTable();
+      }
+    }
+
+    function advanceHandOrDealer() {
+      if (activeIdx + 1 < hands.length) {
+        activeIdx++;
+        renderTable();
+      } else {
+        runDealerTurn();
+      }
+    }
+
+    function playerHit() {
+      if (phase !== 'playing') return;
+      const h = hands[activeIdx];
+      h.cards.push(draw());
+      sfx.card();
+      const sc = handScore(h.cards);
+      if (sc >= 21) {
+        if (sc > 21) h.result = 'BUST';
+        renderTable();
+        advanceHandOrDealer();
+      } else {
+        renderTable();
+      }
+    }
+
+    function playerStand() {
+      if (phase !== 'playing') return;
+      sfx.click();
+      advanceHandOrDealer();
+    }
+
+    function playerDouble() {
+      if (phase !== 'playing') return;
+      const h = hands[activeIdx];
+      if (h.cards.length !== 2 || !bridge.debit(h.bet)) return;
+      h.bet *= 2;
+      sfx.chip();
+      h.cards.push(draw());
+      sfx.card();
+      if (handScore(h.cards) > 21) h.result = 'BUST';
+      renderTable();
+      advanceHandOrDealer();
+    }
+
+    function playerSplit() {
+      if (phase !== 'playing' || hands.length > 1) return;
+      const h = hands[0];
+      if (!bridge.debit(h.bet)) return;
+      sfx.chip();
+      const c2 = h.cards.pop();
+      hands.push({ cards: [c2, draw()], bet: h.bet, done: false, result: '' });
+      h.cards.push(draw());
+      sfx.card();
+      renderTable();
+    }
+
+    async function runDealerTurn() {
+      phase = 'dealer';
+      dealerHidden = false;
+      renderTable();
+      await wait(320);
+
+      const anyAlive = hands.some(h => handScore(h.cards) <= 21);
+      if (anyAlive) {
+        while (handScore(dealerHand) < 17) {
+          dealerHand.push(draw());
+          sfx.card();
+          renderTable();
+          await wait(380);
+        }
+      }
+
+      const dScore = handScore(dealerHand);
+      const dBJ = dealerHand.length === 2 && dScore === 21;
+      let totalReturn = 0;
+
+      hands.forEach(h => {
+        const pScore = handScore(h.cards);
+        const pBJ = hands.length === 1 && h.cards.length === 2 && pScore === 21;
+
+        if (pScore > 21) {
+          h.result = 'BUST';
+        } else if (pBJ && !dBJ) {
+          h.result = 'BLACKJACK 3:2!';
+          totalReturn += h.bet * 2.5;
+        } else if (dBJ && !pBJ) {
+          h.result = 'DEALER BJ';
+        } else if (dScore > 21 || pScore > dScore) {
+          h.result = 'WIN 1:1';
+          totalReturn += h.bet * 2;
+        } else if (pScore === dScore) {
+          h.result = 'PUSH';
+          totalReturn += h.bet;
+        } else {
+          h.result = 'DEALER WINS';
+        }
+      });
+
+      if (totalReturn > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(totalReturn);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 550);
+        fx.bump(document.getElementById('balanceDisplay'));
+        const isBJ = hands.some(h => h.result.includes('BLACKJACK'));
+        const pAnchor = document.getElementById('playerHandsContainer');
+        fx.floatEl(pAnchor, `${isBJ ? 'BLACKJACK! ' : ''}+${RoyalSDK.formatPHP(totalReturn)}`, '#fef08a', isBJ ? 28 : 22);
+        document.getElementById('statusText').textContent = `${isBJ ? '👑 BLACKJACK 3:2! ' : ''}Round settled — Paid ${RoyalSDK.formatPHP(totalReturn)}!`;
+        if (isBJ) {
+          fx.shake(document.body, true);
+          fx.flash('#fde047', 0.25);
+          fx.coinFountain(40);
+          fx.confetti(55);
+          sfx.bigWin();
+        } else {
+          fx.burstEl(pAnchor, '#34d399', 18);
+          fx.coinFountain(18);
+          sfx.win();
+        }
+      } else {
+        document.getElementById('statusText').textContent = `Dealer wins with ${dScore}. Place chips or Rebet!`;
+        sfx.lose();
+      }
+
+      phase = 'betting';
+      renderTable();
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    buildShoe();
+    renderChips();
+    renderTable();
+  </script>
+</body>
+</html>
