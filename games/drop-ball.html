@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drop Ball — RoyalPlus Multiplier Plinko</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.16), transparent 55%), #080c14;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#111827]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-black text-xs">8x</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">DROP BALL <span class="text-amber-300">PERYA PLINKO</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">Multi-Ball Physics • Up to 100x Edge Buckets</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 p-3 max-w-5xl w-full mx-auto overflow-y-auto">
+    <!-- SIDEBAR CONTROLS -->
+    <aside class="md:col-span-4 bg-[#111827] border border-[#243044] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+      <div class="space-y-3">
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Bet Per Ball (PHP)</label>
+          <div class="grid grid-cols-3 gap-1.5" id="betGrid"></div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Risk Level</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setRisk('low')" id="risk-low" class="py-2 rounded-xl text-xs font-bold border transition">Low</button>
+            <button onclick="setRisk('medium')" id="risk-medium" class="py-2 rounded-xl text-xs font-bold border transition">Medium</button>
+            <button onclick="setRisk('high')" id="risk-high" class="py-2 rounded-xl text-xs font-bold border transition">High</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="dropOne()" class="gold-btn flex-1 py-3 rounded-xl font-black text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition">
+            <i class="fa-solid fa-circle-down mr-1"></i> DROP BALL
+          </button>
+          <button onclick="dropBurst()" class="px-3.5 py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-black text-xs transition">
+            x5 Burst
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl p-2.5 flex-1 min-h-[110px] flex flex-col">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex justify-between">
+          <span>Recent Drops</span>
+          <span id="lastWinBadge" class="mono text-emerald-400">Ready</span>
+        </div>
+        <div id="dropFeed" class="space-y-1 overflow-y-auto max-h-40 text-[11px]"></div>
+      </div>
+    </aside>
+
+    <!-- PLINKO CANVAS -->
+    <section class="md:col-span-8 bg-[#0e1522] border border-[#243044] rounded-2xl p-2 sm:p-3 flex items-center justify-center">
+      <canvas id="plinkoCanvas" width="560" height="430" class="w-full h-full max-w-[560px] max-h-[430px] object-contain"></canvas>
+    </section>
+  </main>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'drop-ball' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+    const BETS = [10, 20, 50, 100, 500, 1000];
+    const ROWS = 10;
+    const MULTIPLIERS = {
+      low:    [5.6, 2.2, 1.4, 1.1, 1.0, 0.7, 1.0, 1.1, 1.4, 2.2, 5.6],
+      medium: [15,  5.0, 2.2, 1.4, 0.8, 0.5, 0.8, 1.4, 2.2, 5.0, 15],
+      high:   [50,  12,  4.0, 1.5, 0.5, 0.2, 0.5, 1.5, 4.0, 12,  50]
+    };
+
+    const canvas = document.getElementById('plinkoCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let bet = 50;
+    let risk = 'medium';
+    let balls = [];
+    let pegRipples = [];
+    let bucketFlash = new Array(ROWS + 1).fill(0);
+    let feed = [];
+
+    function renderBetGrid() {
+      document.getElementById('betGrid').innerHTML = BETS.map(v => `
+        <button onclick="setBet(${v})" class="mono py-2 rounded-xl text-xs font-extrabold border transition ${
+          bet === v ? 'bg-amber-400 text-slate-950 border-yellow-100' : 'bg-[#080c14] text-slate-300 border-[#243044] hover:border-amber-400/50'
+        }">₱${v}</button>
+      `).join('');
+    }
+    function setBet(v) { sfx.click(); bet = v; renderBetGrid(); }
+
+    function setRisk(r) {
+      sfx.click();
+      risk = r;
+      ['low','medium','high'].forEach(k => {
+        const el = document.getElementById('risk-' + k);
+        const active = k === r;
+        el.className = active
+          ? 'py-2 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300'
+          : 'py-2 rounded-xl text-xs font-bold border bg-[#080c14] border-[#243044] text-slate-400';
+      });
+    }
+
+    function getPegPos(row, col) {
+      const topY = 48;
+      const gapY = 32;
+      const gapX = 42;
+      const count = row + 3;
+      const startX = canvas.width / 2 - ((count - 1) * gapX) / 2;
+      return { x: startX + col * gapX, y: topY + row * gapY };
+    }
+
+    function dropOne() {
+      if (!bridge.debit(bet)) {
+        document.getElementById('lastWinBadge').textContent = 'Low Balance!';
+        sfx.lose();
+        return;
+      }
+      sfx.click();
+      // Pre-compute binomial path for fair distribution, animate smoothly across pegs
+      const path = [];
+      let slot = 0;
+      for (let r = 0; r < ROWS; r++) {
+        const dir = Math.random() < 0.5 ? 0 : 1;
+        slot += dir;
+        path.push(dir);
+      }
+
+      const waypoints = [{ x: canvas.width / 2 + (Math.random() - 0.5) * 14, y: 18 }];
+      let idx = 1;
+      for (let r = 0; r < ROWS; r++) {
+        idx += path[r];
+        const p = getPegPos(r, idx);
+        waypoints.push({ x: p.x + (Math.random() - 0.5) * 6, y: p.y - 10 });
+      }
+      const finalCount = ROWS + 1;
+      const bWidth = 42;
+      const bStartX = canvas.width / 2 - (finalCount * bWidth) / 2;
+      waypoints.push({ x: bStartX + slot * bWidth + bWidth / 2, y: 382 });
+
+      balls.push({
+        bet,
+        risk,
+        slot,
+        waypoints,
+        trail: [],
+        seg: 0,
+        t: 0
+      });
+    }
+
+    function dropBurst() {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => dropOne(), i * 110);
+      }
+    }
+
+    function settleBall(ball) {
+      const mult = MULTIPLIERS[ball.risk][ball.slot];
+      const payout = Number((ball.bet * mult).toFixed(2));
+      bucketFlash[ball.slot] = 1;
+      if (payout > 0) {
+        bridge.credit(payout);
+        fx.bump(document.getElementById('balanceDisplay'));
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const lastPt = ball.waypoints[ball.waypoints.length - 1];
+      const sx = rect.left + (lastPt.x / canvas.width) * rect.width;
+      const sy = rect.top + (lastPt.y / canvas.height) * rect.height;
+
+      if (mult >= 5) {
+        sfx.bigWin();
+        fx.shake(canvas, mult >= 12);
+        fx.burst(sx, sy, ['#fde047', '#e11d48', '#ffffff'], 24);
+        fx.coinFountain(mult >= 12 ? 32 : 16, sx, sy);
+        fx.floatText(sx, sy - 16, `${mult}x! +${RoyalSDK.formatPHP(payout)}`, '#fef08a', 22);
+      } else if (mult >= 1) {
+        sfx.win();
+        fx.burst(sx, sy, '#34d399', 12);
+        fx.floatText(sx, sy - 12, `${mult}x`, '#34d399', 16);
+      } else {
+        sfx.bounce();
+      }
+
+      document.getElementById('lastWinBadge').textContent = `${mult}x (+${RoyalSDK.formatPHP(payout)})`;
+      feed.unshift({ mult, payout, bet: ball.bet });
+      if (feed.length > 14) feed.pop();
+      document.getElementById('dropFeed').innerHTML = feed.map(f => `
+        <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-[#111827] border border-[#243044]">
+          <span class="mono font-black ${f.mult >= 4 ? 'text-amber-300' : f.mult >= 1 ? 'text-emerald-400' : 'text-rose-400'}">${f.mult}x</span>
+          <span class="mono text-slate-400">Bet ₱${f.bet}</span>
+          <span class="mono font-bold text-white">${RoyalSDK.formatPHP(f.payout)}</span>
+        </div>
+      `).join('');
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw pegs
+      for (let r = 0; r < ROWS; r++) {
+        const count = r + 3;
+        for (let c = 0; c < count; c++) {
+          const p = getPegPos(r, c);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fill();
+        }
+      }
+
+      // Draw multiplier buckets
+      const mults = MULTIPLIERS[risk];
+      const bWidth = 42;
+      const bStartX = canvas.width / 2 - (mults.length * bWidth) / 2;
+      mults.forEach((m, i) => {
+        const x = bStartX + i * bWidth + 2;
+        const y = 374;
+        const w = bWidth - 4;
+        const h = 34;
+        const flash = bucketFlash[i];
+        if (flash > 0) bucketFlash[i] = Math.max(0, flash - 0.05);
+
+        const dist = Math.abs(i - (mults.length - 1) / 2) / ((mults.length - 1) / 2);
+        const color = dist > 0.75 ? '#e11d48' : dist > 0.45 ? '#f59e0b' : '#10b981';
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.25 + flash * 0.7;
+        ctx.beginPath();
+        ctx.roundRect(x, y + flash * 4, w, h, 8);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = flash > 0 ? 2.5 : 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 10px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(m + 'x', x + w / 2, y + h / 2 + flash * 4);
+        ctx.restore();
+      });
+
+      // Draw peg impact ripples
+      for (let i = pegRipples.length - 1; i >= 0; i--) {
+        const rp = pegRipples[i];
+        rp.r += 1.4;
+        rp.a -= 0.06;
+        if (rp.a <= 0) { pegRipples.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(250, 204, 21, ${rp.a})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Update & draw balls with glowing comet trails
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.t += 0.14;
+        if (b.t >= 1) {
+          b.t = 0;
+          b.seg++;
+          if (b.seg < b.waypoints.length - 1) {
+            sfx.bounce();
+            pegRipples.push({ x: b.waypoints[b.seg].x, y: b.waypoints[b.seg].y + 8, r: 4, a: 0.9 });
+          }
+          if (b.seg >= b.waypoints.length - 1) {
+            settleBall(b);
+            balls.splice(i, 1);
+            continue;
+          }
+        }
+        const a = b.waypoints[b.seg];
+        const c = b.waypoints[b.seg + 1];
+        const x = a.x + (c.x - a.x) * b.t;
+        const arc = Math.sin(b.t * Math.PI) * 10;
+        const y = a.y + (c.y - a.y) * (b.t * b.t) - arc;
+
+        b.trail.push({ x, y });
+        if (b.trail.length > 8) b.trail.shift();
+        for (let k = 0; k < b.trail.length; k++) {
+          const tp = b.trail[k];
+          const ratio = (k + 1) / b.trail.length;
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, 6.5 * ratio, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 185, 66, ${ratio * 0.35})`;
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 8);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = grad;
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    renderBetGrid();
+    setRisk('medium');
+    loop();
+  </script>
+</body>
+</html>

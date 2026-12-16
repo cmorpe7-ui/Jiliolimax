@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Game — RoyalPlus Live Pinoy Perya</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.2), transparent 55%), #080c14;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .die-cube {
+      width: 68px; height: 68px; border-radius: 16px;
+      border: 3px solid rgba(255,255,255,0.45);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.55), inset 0 4px 10px rgba(255,255,255,0.35);
+      transition: transform 0.25s ease, background-color 0.15s ease;
+    }
+    @keyframes tumble {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-18px) rotate(110deg) scale(1.08); }
+      50% { transform: translateY(-6px) rotate(220deg) scale(0.95); }
+      75% { transform: translateY(-14px) rotate(310deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(360deg) scale(1); }
+    }
+    .rolling { animation: tumble 0.26s linear infinite; }
+    .color-tile { transition: transform 0.14s ease, box-shadow 0.2s ease; }
+    .color-tile:active { transform: scale(0.97); }
+    .color-tile.winner { box-shadow: 0 0 0 3px #fde047, 0 0 28px rgba(250, 204, 21, 0.75); }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#111827]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-rose-600/25 border border-rose-500/50 text-rose-400 flex items-center justify-center"><i class="fa-solid fa-dice"></i></div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">COLOR GAME <span class="text-amber-300">PERYA LIVE</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">3 Color Dice • 1 Match 2x • 2 Match 3x • Triple 4x</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-3 sm:p-4 gap-3 max-w-4xl w-full mx-auto overflow-y-auto">
+    <!-- DICE STAGE + HISTORY -->
+    <section class="bg-[#111827]/90 border border-[#243044] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex flex-col items-center gap-2 flex-1">
+        <div id="statusText" class="text-xs sm:text-sm font-bold text-amber-300">Place chips on your lucky colors, then pull the lever!</div>
+        <div class="flex items-center justify-center gap-4 sm:gap-6 py-2 px-6 rounded-2xl bg-[#080c14] border border-[#243044] shadow-inner">
+          <div id="die0" class="die-cube flex items-center justify-center font-black text-xs uppercase tracking-wider"></div>
+          <div id="die1" class="die-cube flex items-center justify-center font-black text-xs uppercase tracking-wider"></div>
+          <div id="die2" class="die-cube flex items-center justify-center font-black text-xs uppercase tracking-wider"></div>
+        </div>
+      </div>
+      <div class="w-full sm:w-52 bg-[#080c14] border border-[#243044] rounded-xl p-2.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex justify-between">
+          <span>Recent Rolls</span><span id="roundCount" class="mono text-slate-500">#0</span>
+        </div>
+        <div id="historyList" class="space-y-1.5 max-h-24 overflow-y-auto text-[10px]">
+          <div class="text-slate-500 text-center py-2">No rolls yet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-COLOR BETTING BOARD -->
+    <section id="colorBoard" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 flex-1 min-h-[210px]"></section>
+
+    <!-- CHIP RACK & ACTION CONTROLS -->
+    <section class="bg-[#111827]/95 border border-[#243044] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-1.5 flex-wrap" id="chipRack"></div>
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1.5 text-right">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Total Bet</div>
+          <div id="totalBetDisplay" class="mono text-xs sm:text-sm font-extrabold text-white">₱0.00</div>
+        </div>
+        <button onclick="clearBets()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-xs font-bold text-slate-300">Clear</button>
+        <button onclick="rebet()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-xs font-bold text-amber-300">Rebet</button>
+        <button onclick="doubleBets()" class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-xs font-bold text-sky-300">2x</button>
+        <button id="rollBtn" onclick="rollDice()" class="gold-btn px-6 py-2.5 rounded-xl font-black text-sm shadow-lg shadow-amber-500/25 flex items-center gap-2 disabled:opacity-50">
+          <i class="fa-solid fa-dice-three"></i> ROLL DICE
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'color-game' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+
+    const COLORS = [
+      { id: 'red',    name: 'RED',    ph: 'Pula',  bg: '#e11d48', border: '#fb7185', text: '#ffffff' },
+      { id: 'blue',   name: 'BLUE',   ph: 'Asul',  bg: '#2563eb', border: '#60a5fa', text: '#ffffff' },
+      { id: 'yellow', name: 'YELLOW', ph: 'Dilaw', bg: '#facc15', border: '#fef08a', text: '#0f172a' },
+      { id: 'white',  name: 'WHITE',  ph: 'Puti',  bg: '#f1f5f9', border: '#ffffff', text: '#0f172a' },
+      { id: 'pink',   name: 'PINK',   ph: 'Rosas', bg: '#ec4899', border: '#f9a8d4', text: '#ffffff' },
+      { id: 'green',  name: 'GREEN',  ph: 'Berde', bg: '#10b981', border: '#6ee7b7', text: '#052e16' }
+    ];
+    const COLOR_MAP = Object.fromEntries(COLORS.map(c => [c.id, c]));
+    const CHIPS = [10, 50, 100, 500, 1000, 5000];
+
+    let selectedChip = 100;
+    let bets = {};
+    let lastBets = {};
+    let rolling = false;
+    let rounds = 0;
+    let lastResult = ['red', 'yellow', 'blue'];
+    let history = [];
+
+    function totalBet() {
+      return Object.values(bets).reduce((a, b) => a + b, 0);
+    }
+
+    function renderChips() {
+      document.getElementById('chipRack').innerHTML = CHIPS.map(v => `
+        <button onclick="selectChip(${v})" class="mono px-2.5 py-2 rounded-full text-[11px] font-black border-2 transition ${
+          selectedChip === v
+            ? 'bg-amber-400 text-slate-950 border-yellow-100 scale-105 shadow-lg shadow-amber-500/30'
+            : 'bg-[#161f2e] text-slate-200 border-[#334155] hover:border-amber-400/60'
+        }">₱${v >= 1000 ? (v/1000)+'k' : v}</button>
+      `).join('');
+    }
+
+    function selectChip(v) {
+      sfx.chip();
+      selectedChip = v;
+      renderChips();
+    }
+
+    function renderBoard(winCounts = null) {
+      document.getElementById('colorBoard').innerHTML = COLORS.map(c => {
+        const amt = bets[c.id] || 0;
+        const hits = winCounts ? (winCounts[c.id] || 0) : 0;
+        return `
+          <button onclick="placeBet('${c.id}')" class="color-tile relative rounded-2xl p-3 flex flex-col items-center justify-center gap-1 border-2 ${hits > 0 ? 'winner' : ''}"
+            style="background: linear-gradient(145deg, ${c.bg}, ${c.bg}cc); border-color: ${c.border}; color: ${c.text};">
+            <span class="text-lg sm:text-xl font-black tracking-wide">${c.name}</span>
+            <span class="text-[11px] font-bold opacity-80">${c.ph}</span>
+            ${amt > 0 ? `<span class="mono mt-1 px-2.5 py-0.5 rounded-full bg-black/75 text-amber-300 border border-amber-400/60 text-xs font-extrabold">${RoyalSDK.formatPHP(amt)}</span>` : `<span class="text-[10px] opacity-60 mt-1">Tap to Bet</span>`}
+            ${hits > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/80 text-yellow-300 text-[10px] font-black">${hits}x MATCH!</span>` : ''}
+          </button>`;
+      }).join('');
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(totalBet());
+    }
+
+    function renderDice(ids, isRolling = false) {
+      ids.forEach((id, i) => {
+        const c = COLOR_MAP[id];
+        const el = document.getElementById('die' + i);
+        el.style.backgroundColor = c.bg;
+        el.style.color = c.text;
+        el.textContent = c.name;
+        el.classList.toggle('rolling', isRolling);
+      });
+    }
+
+    function placeBet(colorId) {
+      if (rolling) return;
+      if (bridge.balance < selectedChip) {
+        document.getElementById('statusText').textContent = 'Insufficient PHP balance for this chip!';
+        sfx.lose();
+        return;
+      }
+      if (!bridge.debit(selectedChip)) return;
+      sfx.chip();
+      bets[colorId] = (bets[colorId] || 0) + selectedChip;
+      renderBoard();
+    }
+
+    function clearBets() {
+      if (rolling) return;
+      const refund = totalBet();
+      if (refund > 0) {
+        bridge.credit(refund);
+        bets = {};
+        sfx.click();
+        renderBoard();
+      }
+    }
+
+    function rebet() {
+      if (rolling || Object.keys(lastBets).length === 0) return;
+      clearBets();
+      const needed = Object.values(lastBets).reduce((a, b) => a + b, 0);
+      if (bridge.balance < needed) {
+        document.getElementById('statusText').textContent = 'Not enough balance to rebet!';
+        sfx.lose();
+        return;
+      }
+      bridge.debit(needed);
+      bets = { ...lastBets };
+      sfx.chip();
+      renderBoard();
+    }
+
+    function doubleBets() {
+      if (rolling) return;
+      const cur = totalBet();
+      if (cur <= 0) return;
+      if (bridge.balance < cur) {
+        document.getElementById('statusText').textContent = 'Not enough balance to double bets!';
+        sfx.lose();
+        return;
+      }
+      bridge.debit(cur);
+      Object.keys(bets).forEach(k => bets[k] *= 2);
+      sfx.chip();
+      renderBoard();
+    }
+
+    async function rollDice() {
+      if (rolling) return;
+      const staked = totalBet();
+      if (staked <= 0) {
+        document.getElementById('statusText').textContent = 'Tap any color tile first to place a bet!';
+        sfx.lose();
+        return;
+      }
+      rolling = true;
+      lastBets = { ...bets };
+      document.getElementById('rollBtn').disabled = true;
+      document.getElementById('statusText').textContent = 'Dice tumbling down the perya chute...';
+      sfx.dice();
+
+      const finalIds = [0, 1, 2].map(() => COLORS[Math.floor(Math.random() * 6)].id);
+      const locked = [false, false, false];
+      const interval = setInterval(() => {
+        for (let i = 0; i < 3; i++) {
+          if (locked[i]) continue;
+          const c = COLORS[Math.floor(Math.random() * 6)];
+          const el = document.getElementById('die' + i);
+          el.style.backgroundColor = c.bg;
+          el.style.color = c.text;
+          el.textContent = c.name;
+          el.classList.add('rolling');
+        }
+      }, 80);
+
+      // Staggered die-by-die reveal for suspense!
+      for (let i = 0; i < 3; i++) {
+        await new Promise(r => setTimeout(r, i === 2 ? 420 : 320));
+        locked[i] = true;
+        const c = COLOR_MAP[finalIds[i]];
+        const el = document.getElementById('die' + i);
+        el.classList.remove('rolling');
+        el.style.backgroundColor = c.bg;
+        el.style.color = c.text;
+        el.textContent = c.name;
+        el.classList.add('rfx-pop-in');
+        setTimeout(() => el.classList.remove('rfx-pop-in'), 380);
+        sfx.reelStop(i + 1);
+        fx.burstEl(el, [c.bg, '#fde047', '#ffffff'], 16);
+      }
+      clearInterval(interval);
+      lastResult = finalIds;
+
+      const counts = {};
+      finalIds.forEach(id => counts[id] = (counts[id] || 0) + 1);
+
+      let totalReturn = 0;
+      let maxHits = 0;
+      Object.entries(bets).forEach(([cId, amt]) => {
+        const hits = counts[cId] || 0;
+        if (hits > 0) {
+          totalReturn += amt * (hits + 1);
+          maxHits = Math.max(maxHits, hits);
+        }
+      });
+
+      rounds++;
+      history.unshift({ round: rounds, dice: finalIds, won: totalReturn });
+      if (history.length > 15) history.pop();
+      renderHistory();
+      renderBoard(counts);
+
+      if (totalReturn > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(totalReturn);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 550);
+        fx.bump(document.getElementById('balanceDisplay'));
+        const profit = totalReturn - staked;
+        document.getElementById('statusText').textContent =
+          `🎉 WIN! Returned ${RoyalSDK.formatPHP(totalReturn)} (${profit >= 0 ? '+' : ''}${RoyalSDK.formatPHP(profit)} net)!`;
+        fx.floatEl(document.getElementById('die1'), `+${RoyalSDK.formatPHP(totalReturn)}`, '#fef08a', 26);
+        if (maxHits >= 3 || totalReturn >= staked * 3) {
+          fx.shake(document.body, true);
+          fx.coinFountain(36);
+          fx.confetti(45);
+          sfx.bigWin();
+        } else {
+          fx.coinFountain(16);
+          sfx.win();
+        }
+      } else {
+        document.getElementById('statusText').textContent = 'No match this roll — try Rebet or pick new colors!';
+        sfx.lose();
+      }
+
+      bets = {};
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(0);
+      rolling = false;
+      document.getElementById('rollBtn').disabled = false;
+    }
+
+    function renderHistory() {
+      document.getElementById('roundCount').textContent = `#${rounds}`;
+      document.getElementById('historyList').innerHTML = history.map(h => `
+        <div class="flex items-center justify-between bg-[#111827] px-2 py-1 rounded-lg border border-[#243044]">
+          <span class="mono text-slate-500">#${h.round}</span>
+          <div class="flex items-center gap-1">
+            ${h.dice.map(id => `<span class="w-4 h-4 rounded border border-white/30" style="background:${COLOR_MAP[id].bg}"></span>`).join('')}
+          </div>
+          <span class="mono font-bold ${h.won > 0 ? 'text-emerald-400' : 'text-slate-500'}">${h.won > 0 ? '+' + Math.round(h.won) : '—'}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m
+        ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>'
+        : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      const tag = document.getElementById('modeTag');
+      tag.textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    renderChips();
+    renderDice(lastResult);
+    renderBoard();
+  </script>
+</body>
+</html>

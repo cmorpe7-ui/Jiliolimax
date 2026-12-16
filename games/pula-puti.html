@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pula Puti — RoyalPlus Pinoy Live Perya</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./royalplus-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.24), transparent 55%), #080c14;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .gold-btn { background: linear-gradient(135deg, #fde047 0%, #f5b942 50%, #d4af37 100%); color: #0b0f17; }
+    .bet-zone { transition: transform 0.14s ease, box-shadow 0.2s ease; }
+    .bet-zone:active { transform: scale(0.98); }
+    .bet-zone.winner { box-shadow: 0 0 0 3px #fde047, 0 0 24px rgba(250, 204, 21, 0.75); }
+  </style>
+</head>
+<body>
+  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#111827]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center -space-x-2">
+        <span class="w-6 h-6 rounded-full bg-rose-600 border-2 border-white/60"></span>
+        <span class="w-6 h-6 rounded-full bg-slate-100 border-2 border-slate-400"></span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black text-white">PULA <span class="text-rose-400">PUTI</span> <span class="text-amber-300">LIVE</span></h1>
+          <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
+        </div>
+        <div class="text-[10px] text-slate-400">3-Ball Perya Cup Board • Majority 2x • 3-of-a-Kind 8x • Gold Cup up to 100x</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="demoRefillBtn" onclick="bridge.refillDemo(50000)" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">+₱50k Demo</button>
+      <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1">
+        <div class="text-[9px] uppercase text-slate-400 font-bold">Wallet</div>
+        <div id="balanceDisplay" class="mono text-xs sm:text-sm font-extrabold text-amber-300">₱10,000.00</div>
+      </div>
+      <button id="muteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-[#161f2e] border border-[#243044] text-slate-300 flex items-center justify-center"><i class="fa-solid fa-volume-high text-xs"></i></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex flex-col justify-between p-3 gap-2.5 max-w-4xl w-full mx-auto overflow-y-auto">
+    <!-- CANVAS ARENA + HISTORY -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-[220px]">
+      <div class="md:col-span-8 bg-[#0e1522] border border-[#243044] rounded-2xl p-3 flex flex-col items-center justify-center relative">
+        <div id="statusText" class="text-xs font-bold text-amber-300 mb-2">Place chips on Pula, Puti, Triples, or Gold Jackpot!</div>
+        <canvas id="boardCanvas" width="420" height="230" class="w-full max-w-[420px] h-auto rounded-xl border border-[#243044] bg-[#090d16]"></canvas>
+      </div>
+      <div class="md:col-span-4 bg-[#111827] border border-[#243044] rounded-2xl p-3 flex flex-col justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Live Ball Road</div>
+          <div id="roadStrip" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+            <span class="text-xs text-slate-500">Drop balls to start the road.</span>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[#243044] text-[11px] text-slate-400 space-y-1">
+          <div class="flex justify-between"><span>Pula / Puti Majority (2+):</span><strong class="text-white mono">2x</strong></div>
+          <div class="flex justify-between"><span>Triple Pula / Triple Puti:</span><strong class="text-amber-300 mono">8x</strong></div>
+          <div class="flex justify-between"><span>Gold Cup (1 / 2 / 3 balls):</span><strong class="text-emerald-400 mono">5x / 25x / 100x</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BETTING ZONES -->
+    <section id="betZones" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></section>
+
+    <!-- CONTROLS -->
+    <section class="bg-[#111827]/95 border border-[#243044] rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="chipRack" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <div class="bg-[#080c14] border border-[#243044] rounded-xl px-3 py-1 text-right">
+          <div class="text-[9px] uppercase text-slate-400 font-bold">Bet</div>
+          <div id="totalBetDisplay" class="mono text-xs font-extrabold text-white">₱0.00</div>
+        </div>
+        <button onclick="clearBets()" class="px-3 py-2 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-slate-300">Clear</button>
+        <button onclick="rebet()" class="px-3 py-2 rounded-xl bg-[#161f2e] border border-[#243044] text-xs font-bold text-amber-300">Rebet</button>
+        <button id="dropBtn" onclick="dropBalls()" class="gold-btn px-5 py-2 rounded-xl font-black text-sm shadow-lg flex items-center gap-2 disabled:opacity-50">
+          <i class="fa-solid fa-circle-dot"></i> DROP 3 BALLS
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bridge = RoyalSDK.createBridge({ gameId: 'pula-puti' });
+    const sfx = bridge.sfx;
+    const fx = bridge.fx;
+    const CHIPS = [10, 50, 100, 500, 1000];
+    const ZONES = [
+      { id: 'pula', label: 'PULA (RED)', sub: '2+ Red • 2x', bg: 'linear-gradient(135deg,#e11d48,#9f1239)', text: '#fff' },
+      { id: 'puti', label: 'PUTI (WHITE)', sub: '2+ White • 2x', bg: 'linear-gradient(135deg,#f8fafc,#cbd5e1)', text: '#0f172a' },
+      { id: 'triple-pula', label: 'TRIPLE PULA', sub: '3 Red • 8x', bg: 'linear-gradient(135deg,#881337,#4c0519)', text: '#fda4af' },
+      { id: 'triple-puti', label: 'TRIPLE PUTI', sub: '3 White • 8x', bg: 'linear-gradient(135deg,#475569,#1e293b)', text: '#f1f5f9' },
+      { id: 'gold', label: 'GOLD CUP', sub: '5x / 25x / 100x', bg: 'linear-gradient(135deg,#f59e0b,#b45309)', text: '#0b0f17' }
+    ];
+
+    // 4x4 board layout: 7 red, 7 white, 2 gold
+    const CUPS = [
+      'red','white','red','white',
+      'white','gold','white','red',
+      'red','white','gold','white',
+      'white','red','white','red'
+    ];
+
+    const canvas = document.getElementById('boardCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let selectedChip = 100;
+    let bets = {};
+    let lastBets = {};
+    let dropping = false;
+    let balls = [];
+    let settledCups = [];
+    let road = [];
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cols = 4, rows = 4;
+      const padX = 48, padY = 22;
+      const cellW = (canvas.width - padX * 2) / cols;
+      const cellH = (canvas.height - padY * 2) / rows;
+
+      for (let i = 0; i < 16; i++) {
+        const c = i % 4, r = Math.floor(i / 4);
+        const cx = padX + c * cellW + cellW / 2;
+        const cy = padY + r * cellH + cellH / 2;
+        const type = CUPS[i];
+        const hit = settledCups.includes(i);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fillStyle = type === 'red' ? '#e11d48' : type === 'white' ? '#f1f5f9' : '#f5b942';
+        ctx.fill();
+        ctx.lineWidth = hit ? 4 : 2;
+        ctx.strokeStyle = hit ? '#34d399' : 'rgba(255,255,255,0.35)';
+        ctx.stroke();
+
+        ctx.fillStyle = type === 'red' ? '#fff' : '#0f172a';
+        ctx.font = '800 9px Plus Jakarta Sans';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(type === 'gold' ? '★' : type === 'red' ? 'PULA' : 'PUTI', cx, cy);
+      }
+
+      // Draw ball trails + animated balls
+      balls.forEach(b => {
+        if (b.trail && b.trail.length > 1) {
+          for (let i = 0; i < b.trail.length; i++) {
+            const pt = b.trail[i];
+            const ratio = (i + 1) / b.trail.length;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, b.r * ratio * 0.72, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(250, 204, 21, ${ratio * 0.35})`;
+            ctx.fill();
+          }
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 2, b.x, b.y, b.r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, '#fbbf24');
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(250,204,21,0.9)';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function cupCenter(idx) {
+      const padX = 48, padY = 22;
+      const cellW = (canvas.width - padX * 2) / 4;
+      const cellH = (canvas.height - padY * 2) / 4;
+      return {
+        x: padX + (idx % 4) * cellW + cellW / 2,
+        y: padY + Math.floor(idx / 4) * cellH + cellH / 2
+      };
+    }
+
+    function totalBet() { return Object.values(bets).reduce((a, b) => a + b, 0); }
+
+    function renderChips() {
+      document.getElementById('chipRack').innerHTML = CHIPS.map(v => `
+        <button onclick="selectChip(${v})" class="mono px-2.5 py-1.5 rounded-full text-[11px] font-black border-2 transition ${
+          selectedChip === v ? 'bg-amber-400 text-slate-950 border-yellow-100 scale-105' : 'bg-[#161f2e] text-slate-200 border-[#334155]'
+        }">₱${v >= 1000 ? '1k' : v}</button>
+      `).join('');
+    }
+    function selectChip(v) { sfx.chip(); selectedChip = v; renderChips(); }
+
+    function renderZones(winners = []) {
+      document.getElementById('betZones').innerHTML = ZONES.map(z => {
+        const amt = bets[z.id] || 0;
+        return `
+          <button onclick="placeBet('${z.id}')" class="bet-zone rounded-xl p-2.5 border border-white/20 flex flex-col items-center justify-center ${winners.includes(z.id) ? 'winner' : ''}"
+            style="background:${z.bg}; color:${z.text};">
+            <span class="text-xs font-black tracking-wide">${z.label}</span>
+            <span class="text-[10px] opacity-80 font-bold">${z.sub}</span>
+            ${amt > 0 ? `<span class="mono mt-1 px-2 py-0.5 rounded-full bg-black/80 text-amber-300 text-[11px] font-extrabold">${RoyalSDK.formatPHP(amt)}</span>` : ''}
+          </button>`;
+      }).join('');
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(totalBet());
+    }
+
+    function placeBet(id) {
+      if (dropping) return;
+      if (!bridge.debit(selectedChip)) {
+        document.getElementById('statusText').textContent = 'Insufficient balance!';
+        sfx.lose(); return;
+      }
+      sfx.chip();
+      bets[id] = (bets[id] || 0) + selectedChip;
+      renderZones();
+    }
+
+    function clearBets() {
+      if (dropping) return;
+      const t = totalBet();
+      if (t > 0) { bridge.credit(t); bets = {}; sfx.click(); renderZones(); }
+    }
+
+    function rebet() {
+      if (dropping || !Object.keys(lastBets).length) return;
+      clearBets();
+      const needed = Object.values(lastBets).reduce((a, b) => a + b, 0);
+      if (!bridge.debit(needed)) { sfx.lose(); return; }
+      bets = { ...lastBets };
+      sfx.chip();
+      renderZones();
+    }
+
+    async function dropBalls() {
+      if (dropping) return;
+      const staked = totalBet();
+      if (staked <= 0) {
+        document.getElementById('statusText').textContent = 'Select a chip and tap a betting zone first!';
+        sfx.lose(); return;
+      }
+
+      dropping = true;
+      lastBets = { ...bets };
+      settledCups = [];
+      document.getElementById('dropBtn').disabled = true;
+      document.getElementById('statusText').textContent = 'Ping-pong balls bouncing across the board...';
+
+      // Pick 3 unique target cups
+      const targets = [];
+      while (targets.length < 3) {
+        const idx = Math.floor(Math.random() * 16);
+        if (!targets.includes(idx)) targets.push(idx);
+      }
+
+      balls = targets.map((tIdx, i) => ({
+        x: 60 + i * 150,
+        y: 12,
+        r: 9,
+        targetIdx: tIdx,
+        target: cupCenter(tIdx),
+        trail: [],
+        t: 0,
+        bounces: 0
+      }));
+
+      await new Promise(resolve => {
+        const start = performance.now();
+        const duration = 1200;
+        function frame(now) {
+          const p = Math.min(1, (now - start) / duration);
+          balls.forEach((b, i) => {
+            const ease = 1 - Math.pow(1 - p, 3);
+            const wobble = Math.sin(p * Math.PI * (5 + i)) * (1 - p) * 52;
+            const hop = Math.abs(Math.sin(p * Math.PI * 4)) * (1 - p) * 28;
+            b.x = (60 + i * 150) + (b.target.x - (60 + i * 150)) * ease + wobble;
+            b.y = 12 + (b.target.y - 12) * ease - hop;
+            b.r = 9 + (1 - p) * 3.5;
+            b.trail.push({ x: b.x, y: b.y });
+            if (b.trail.length > 9) b.trail.shift();
+          });
+          if (Math.random() < 0.25 && p < 0.85) sfx.bounce();
+          drawBoard();
+          if (p < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+
+      settledCups = targets;
+      drawBoard();
+      fx.burstEl(canvas, '#fde047', 20);
+
+      const results = targets.map(i => CUPS[i]);
+      const redCount = results.filter(x => x === 'red').length;
+      const whiteCount = results.filter(x => x === 'white').length;
+      const goldCount = results.filter(x => x === 'gold').length;
+
+      const winners = [];
+      let payout = 0;
+      if (redCount >= 2) { winners.push('pula'); if (bets['pula']) payout += bets['pula'] * 2; }
+      if (whiteCount >= 2) { winners.push('puti'); if (bets['puti']) payout += bets['puti'] * 2; }
+      if (redCount === 3) { winners.push('triple-pula'); if (bets['triple-pula']) payout += bets['triple-pula'] * 8; }
+      if (whiteCount === 3) { winners.push('triple-puti'); if (bets['triple-puti']) payout += bets['triple-puti'] * 8; }
+      if (goldCount > 0) {
+        winners.push('gold');
+        const mult = goldCount === 1 ? 5 : goldCount === 2 ? 25 : 100;
+        if (bets['gold']) payout += bets['gold'] * mult;
+        fx.lightningEl(canvas, '#fde047');
+      }
+
+      const tag = goldCount > 0 ? 'G' : redCount >= 2 ? 'PULA' : whiteCount >= 2 ? 'PUTI' : 'MIX';
+      road.unshift(tag);
+      if (road.length > 24) road.pop();
+      document.getElementById('roadStrip').innerHTML = road.map(r => {
+        const cls = r === 'G' ? 'bg-amber-400 text-slate-950' : r === 'PULA' ? 'bg-rose-600 text-white' : r === 'PUTI' ? 'bg-slate-100 text-slate-900' : 'bg-slate-700 text-slate-200';
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${cls}">${r}</span>`;
+      }).join('');
+
+      renderZones(winners);
+
+      if (payout > 0) {
+        const oldBal = bridge.balance;
+        bridge.credit(payout);
+        fx.countUp(document.getElementById('balanceDisplay'), oldBal, bridge.balance, 550);
+        fx.bump(document.getElementById('balanceDisplay'));
+        fx.floatEl(canvas, `+${RoyalSDK.formatPHP(payout)}`, '#fef08a', 26);
+        document.getElementById('statusText').textContent = `🎉 WIN! ${redCount} Pula • ${whiteCount} Puti • ${goldCount} Gold — Paid ${RoyalSDK.formatPHP(payout)}!`;
+        if (payout >= staked * 4 || goldCount > 0) {
+          fx.shake(canvas, true);
+          fx.coinFountain(34);
+          fx.confetti(45);
+          sfx.bigWin();
+        } else {
+          fx.coinFountain(16);
+          sfx.win();
+        }
+      } else {
+        document.getElementById('statusText').textContent = `Result: ${redCount} Pula, ${whiteCount} Puti, ${goldCount} Gold — Try again!`;
+        sfx.lose();
+      }
+
+      bets = {};
+      document.getElementById('totalBetDisplay').textContent = RoyalSDK.formatPHP(0);
+      dropping = false;
+      document.getElementById('dropBtn').disabled = false;
+    }
+
+    function toggleMute() {
+      const m = sfx.toggleMute();
+      document.getElementById('muteBtn').innerHTML = m ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : '<i class="fa-solid fa-volume-high text-xs"></i>';
+    }
+
+    bridge.onChange(({ balance, mode }) => {
+      document.getElementById('balanceDisplay').textContent = RoyalSDK.formatPHP(balance);
+      document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
+      document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
+    });
+
+    if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
+    renderChips();
+    renderZones();
+    drawBoard();
+  </script>
+</body>
+</html>
