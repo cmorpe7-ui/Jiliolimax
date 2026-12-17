@@ -6,7 +6,7 @@ The lobby and 19 games use virtual credits. There are no payments, cash redempti
 
 From the repository root run **python server.py** with Python 3.9 or later, then open [the local lobby](http://127.0.0.1:8787/). The server listens only on loopback and uses the Python standard library. To use a different port, pass --port followed by the port number. Use the same hostname and port when returning.
 
-Select the account avatar to register or sign in. Registration sends a one-use, five-minute code to an on-page demo inbox. It does not verify identity, phone ownership or age. Store your private recovery code after registration. Resetting your password replaces that code and ends previous sessions.
+Choose **Log in** or **Sign up** above the lobby categories. Registration sends a one-use, five-minute code to an on-page demo inbox. It does not verify identity, phone ownership or age. Store your private recovery code after registration. Resetting your password replaces that code and ends previous sessions.
 
 On first start, the server creates the **admin** account and writes its random initial password and recovery code to **~/.royalplus-demo/admin.txt**. Use the account avatar to sign in with those credentials, then select Administrator. The operator can review accounts, recent ledger entries and tickets and respond to players. Keep the file private. After saving the recovery code in a password manager, use Recover to set a new password and save the new recovery code. The file contains only the original credentials.
 
@@ -14,7 +14,7 @@ The database lives in **~/.royalplus-demo/players.sqlite3**. Keep this folder ou
 
 ## Guest mode and hosting
 
-The static deployment supports browser-local guest play. It does not deploy SQLite, the administrator account, or the account service. Run the Python server locally to try those features. The web manifest supports installation on compatible browsers. The service worker caches public artwork and effects only. Styles, fonts and icons require network access.
+Vercel runs api/account.py with a separate Neon Postgres database in production. Configure DATABASE_URL for production only. To seed the reserved admin account, set DEMO_ADMIN_HASHES to the comma-separated outputs of lib.accounts.password(password) and lib.accounts.digest(recovery). Store the originals outside this repository. The seed only applies when creating the account. Local SQLite players remain separate. Guest progress stays in the browser. The web manifest supports installation on compatible browsers. The service worker caches public artwork and effects only. Styles, fonts and icons require network access.
 
 - Play updates the current demo wallet. Practice uses a separate 10,000-credit balance. Reloading a practice game restarts it.
 - The wallet history lists up to 100 changes. A returned wager and a win are both positive changes. A game closed mid-round can leave a debit without a later return.

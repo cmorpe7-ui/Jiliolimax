@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <script src="./slot-configs.js"></script>
   <style>
@@ -375,23 +376,83 @@
     }
 
     async function slamRevealGrid(nextGrid) {
-      for (let c = 0; c < COLS; c++) {
-        await sleep(85);
-        state.grid[c] = nextGrid[c];
-        for (let r = 0; r < ROWS; r++) {
-          const oldEl = getCellEl(c, r);
-          if (oldEl) {
-            const w = document.createElement('div');
-            w.innerHTML = cellHTML(state.grid[c][r], c, r, 'anim-drop');
-            const newEl = w.firstElementChild;
-            oldEl.replaceWith(newEl);
-            if (state.grid[c][r].type === 'orb') {
-              fx.burstEl(newEl, '#fde047', 12);
-            }
+      const grid = document.getElementById('reelGrid');
+      if (!Motion.reduced()) {
+        grid.style.position = 'relative';
+        const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+        const height = (grid.clientHeight - (ROWS-1)*gap)/ROWS;
+        const pitch = height + gap;
+        const strips = nextGrid.map((column,c) => {
+          const first = getCellEl(c,0);
+          const mask = document.createElement('div');
+          mask.style.cssText = `position:absolute;top:0;bottom:0;left:${first.offsetLeft}px;width:${first.offsetWidth}px;overflow:hidden;pointer-events:none`;
+          const strip = document.createElement('div');
+          strip.style.cssText = `display:grid;grid-auto-rows:${height}px;gap:${gap}px`;
+          // The old board starts in view. Visual filler never draws from the outcome generator.
+          const filler = Array.from({length:4+c},(_,r) => state.grid[(c+r)%COLS][r%ROWS]);
+          const symbols = [...column,...filler,...state.grid[c]];
+          strip.innerHTML = symbols.map(cell => cellHTML(cell,c,0)).join('');
+          for (const cell of strip.children) {
+            cell.removeAttribute('data-c');
+            cell.removeAttribute('data-r');
           }
-        }
-        sfx.reelStop(c);
+          mask.append(strip);
+          return { mask,strip,travel:(symbols.length-ROWS)*pitch };
+        });
+        for (const cell of grid.children) cell.style.visibility = 'hidden';
+        await Promise.all(strips.map(async ({mask,strip,travel},c) => {
+          grid.append(mask);
+          await strip.animate([
+            {transform:`translateY(-${travel}px)`,easing:'cubic-bezier(.36,0,.7,1)'},
+            {transform:'translateY(7px)',offset:.86},
+            {transform:'translateY(-3px)',offset:.94},
+            {transform:'none'}
+          ],480+c*115).finished;
+          sfx.reelStop(c);
+          nextGrid[c].forEach((cell,r) => {
+            if (cell.type==='orb') fx.burstEl(strip.children[r], '#fde047', 12);
+          });
+        }));
       }
+      state.grid = nextGrid;
+      renderGrid();
+    }
+
+    async function cascade(removed) {
+      const oldRows = new Map();
+      for (let c=0;c<COLS;c++) {
+        const kept = [];
+        state.grid[c].forEach((cell,r) => {
+          if (!removed.has(`${c},${r}`)) {
+            oldRows.set(cell,r);
+            kept.push(cell);
+          }
+        });
+        while (kept.length < ROWS) kept.unshift(randomCell(c));
+        state.grid[c] = kept;
+      }
+      state.comboIdx++;
+      if (CFG.id === 'boxing-king' && state.comboIdx % 2 === 0) {
+        state.grid[2][0] = { type: 'wild', id: 'W', golden: false };
+      }
+      renderTopFeatureBar();
+      renderGrid();
+      if (Motion.reduced()) return;
+      const pitch = getCellEl(0,1).offsetTop - getCellEl(0,0).offsetTop;
+      const falls = [];
+      state.grid.forEach((col,c) => {
+        const count = col.filter(cell => !oldRows.has(cell)).length;
+        col.forEach((cell,r) => {
+          const distance = r - (oldRows.get(cell) ?? (r-count));
+          if (!distance) return;
+          falls.push(getCellEl(c,r).animate([
+            {transform:`translateY(-${distance*pitch}px)`,opacity:oldRows.has(cell)?1:0,easing:'ease-in'},
+            {transform:'translateY(4px) scaleY(.94)',opacity:1,offset:.78},
+            {transform:'none'}
+          ],{duration:215+distance*42,delay:c*24,fill:'backwards'}).finished);
+        });
+      });
+      await Promise.all(falls);
     }
 
     async function showWinBanner(amount, tier, sub = '') {
@@ -562,7 +623,7 @@
         if (Math.random() < 0.30) state.grid[c][r] = { type: 'sym', id: targetSym.id };
         else state.grid[c][r] = { type: 'sym', id: 'S6' };
       }
-      renderGrid('anim-drop');
+      await slamRevealGrid(state.grid);
 
       let keepGoing = true;
       let loops = 0;
@@ -622,8 +683,7 @@
       sfx.spin();
       document.getElementById('statusText').textContent = 'Reels spinning...';
 
-      document.querySelectorAll('.slot-cell').forEach(el => el.classList.add('anim-spin'));
-      await sleep(220);
+
 
       let totalWin = 0;
 
@@ -710,19 +770,7 @@
             }
           });
 
-          for (let c = 0; c < COLS; c++) {
-            const kept = [];
-            for (let r = ROWS - 1; r >= 0; r--) if (!removed.has(`${c},${r}`)) kept.unshift(state.grid[c][r]);
-            while (kept.length < ROWS) kept.unshift(randomCell(c));
-            state.grid[c] = kept;
-          }
-          state.comboIdx++;
-          if (CFG.id === 'boxing-king' && state.comboIdx % 2 === 0) {
-            state.grid[2][0] = { type: 'wild', id: 'W', golden: false };
-          }
-          renderTopFeatureBar();
-          renderGrid('anim-drop');
-          await sleep(300);
+          await cascade(removed);
         }
 
       } else if (CFG.engine === 'progressive_holdspin') {

@@ -389,3 +389,19 @@ button:focus-visible {
 #hub:not([open]) {
   display: none;
 }
+
+#guestActions:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#guestActions span { margin-right: auto; color: #cbd5e1; }
+#guestActions button { flex: none; padding: 9px 16px; border-radius: 10px; }
+#loginBtn { color: #f8fafc; background: #243044; }
+#signupBtn { color: #06241a; background: #34d399; }
+@media(max-width: 400px) {
+  #guestActions span { max-width: 110px; }
+  #guestActions button { padding: 10px 12px; }
+}

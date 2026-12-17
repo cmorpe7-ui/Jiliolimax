@@ -44,7 +44,7 @@ const fs = require('fs'),
   const timeout = setTimeout(() => {
     c.kill();
     process.exit(1);
-  }, 90000);
+  }, 180000);
   try {
     const t = await call('Target.createTarget', { url: 'about:blank' });
     sid = (await call('Target.attachToTarget', { targetId: t.targetId, flatten: true })).sessionId;
@@ -142,8 +142,30 @@ const fs = require('fs'),
         console.log('Bounty bonus', result);
         assert.deepEqual(result, [true, true, true, true, true, 'x8', 24, []]);
       }
-      if (!id.startsWith('super-ace') && !id.startsWith('wild-bounty'))
+      if (!id.startsWith('super-ace') && !id.startsWith('wild-bounty')) {
         assert(check[1]?.endsWith(id + '.webp'));
+        const action = {
+          'color-game':'rollDice', 'super-sic-bo':'roll', 'blackjack-vip':'startRound',
+          'speed-baccarat':'dealHand', 'crazy-time':'spinCrazyWheel',
+          'lightning-roulette':'spinWheel','pula-puti':'dropBalls','drop-ball':'dropOne'
+        }[id] || 'spin';
+        const played = await run(`(async()=>{
+          const w=$id('playable-game-frame').contentWindow, d=w.document;
+          d.querySelector('[onclick^="placeBet("],[onclick^="addChip("]')?.click();
+          let moves=0;
+          const animate=w.Element.prototype.animate;
+          w.Element.prototype.animate=function(...args){moves++;return animate.apply(this,args)};
+          try {
+            await w['${action}']();
+            if ('${action}'==='dropOne') await new Promise(r=>setTimeout(r,2300));
+            return [moves,w.failures,d.querySelectorAll('#reelGrid > .slot-cell').length];
+          } catch(e){return [0,[e.stack]]}
+        })()`);
+        console.log('Round',id,played);
+        assert(played && !played[1].length);
+        if (!['dropOne','spinWheel','dropBalls'].includes(action)) assert(played[0]>0);
+        if (action==='spin') assert(played[2]>=9);
+      }
     }
     await run('closeGameModal()');
     await wait(200);
@@ -159,7 +181,7 @@ const fs = require('fs'),
         }
         throw Error(expr + ' ' + (await run("JSON.stringify([failures,$id('hubError').textContent])")));
       };
-      await run(`hub('register');window.form=document.querySelector('form[data-action=register]');
+      await run(`$id('signupBtn').click();window.form=document.querySelector('form[data-action=register]');
      form.elements.name.value='test_account';form.elements.password.value='demo_example_123';
      form.querySelector('[type=checkbox]').checked=true;form.querySelector('button').click()`);
       await until("$id('inbox').textContent.length>0");
@@ -179,7 +201,7 @@ const fs = require('fs'),
       await wait(2500);
       await run('closeGameModal();signOut()');
       await until('!player');
-      await run(`hub('login');window.form=document.querySelector('form[data-action=login]');
+      await run(`$id('loginBtn').click();window.form=document.querySelector('form[data-action=login]');
      form.elements.name.value='test_account';form.elements.password.value='demo_example_123';form.requestSubmit()`);
       await until(
         "player?.name==='test_account' && appState.favorites.has('fortune-gems') && player.history.some(h=>h.game==='fortune-gems')",

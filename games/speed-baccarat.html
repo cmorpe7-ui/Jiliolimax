@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -29,7 +30,6 @@
       box-shadow: 0 8px 18px rgba(0,0,0,0.45);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative;
-      animation: dealIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes dealIn {
       0% { transform: translateY(-34px) scale(0.8) rotateY(85deg); opacity: 0; }
@@ -261,10 +261,12 @@
         if (side === 'p') {
           pHand.push(c);
           document.getElementById('playerCards').innerHTML = pHand.map(cardHTML).join('');
+          Motion.deal(document.getElementById('playerCards'), pHand);
           document.getElementById('playerScore').textContent = handVal(pHand);
         } else {
           bHand.push(c);
           document.getElementById('bankerCards').innerHTML = bHand.map(cardHTML).join('');
+          Motion.deal(document.getElementById('bankerCards'), bHand);
           document.getElementById('bankerScore').textContent = handVal(bHand);
         }
         await wait(240);
@@ -281,6 +283,7 @@
           pHand.push(pThird);
           sfx.card();
           document.getElementById('playerCards').innerHTML = pHand.map(cardHTML).join('');
+          Motion.deal(document.getElementById('playerCards'), pHand);
           pScore = handVal(pHand);
           document.getElementById('playerScore').textContent = pScore;
           await wait(320);
@@ -302,6 +305,7 @@
           bHand.push(drawCard());
           sfx.card();
           document.getElementById('bankerCards').innerHTML = bHand.map(cardHTML).join('');
+          Motion.deal(document.getElementById('bankerCards'), bHand);
           bScore = handVal(bHand);
           document.getElementById('bankerScore').textContent = bScore;
           await wait(320);

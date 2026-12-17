@@ -6,3 +6,7 @@ admin.txt
 *.log
 .env
 README.md
+
+.env*
+vercel-admin.txt
+.ruff_cache/

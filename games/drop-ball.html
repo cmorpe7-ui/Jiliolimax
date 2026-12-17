@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -224,7 +225,10 @@
       `).join('');
     }
 
-    function loop() {
+    let previous = performance.now();
+    function loop(now = performance.now()) {
+      const dt = Math.max(0, Math.min(48,now-previous));
+      previous = now;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Draw pegs
@@ -289,9 +293,14 @@
       // Update & draw balls with glowing comet trails
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
-        b.t += 0.14;
+        if (Motion.reduced()) {
+          settleBall(b);
+          balls.splice(i,1);
+          continue;
+        }
+        b.t += dt / (b.seg === 0 ? 205 : 128);
         if (b.t >= 1) {
-          b.t = 0;
+          b.t -= 1;
           b.seg++;
           if (b.seg < b.waypoints.length - 1) {
             sfx.bounce();
@@ -306,7 +315,7 @@
         const a = b.waypoints[b.seg];
         const c = b.waypoints[b.seg + 1];
         const x = a.x + (c.x - a.x) * b.t;
-        const arc = Math.sin(b.t * Math.PI) * 10;
+        const arc = b.seg ? 4*b.t*(1-b.t)*8 : 0;
         const y = a.y + (c.y - a.y) * (b.t * b.t) - arc;
 
         b.trail.push({ x, y });
@@ -322,7 +331,8 @@
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+        const squash = Math.max(0,1-b.t*5)*1.6;
+        ctx.ellipse(x,y,7.5+squash,7.5-squash,0,0,Math.PI*2);
         const grad = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 8);
         grad.addColorStop(0, '#fef08a');
         grad.addColorStop(1, '#e11d48');

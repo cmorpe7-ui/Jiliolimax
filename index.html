@@ -254,6 +254,11 @@
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 min-w-0 px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-10 max-w-[1440px] mx-auto w-full space-y-6">
 
+      <div id="guestActions" hidden>
+        <span>Save your demo progress</span>
+        <button id="loginBtn" onclick="hub('login')">Log in</button>
+        <button id="signupBtn" onclick="hub('register')">Sign up</button>
+      </div>
       <!-- HORIZONTAL SCROLLABLE CATEGORY PILLS -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryPillsContainer"></div>
 

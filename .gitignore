@@ -4,3 +4,7 @@ __pycache__/
 admin.txt
 *.log
 .env
+.vercel
+.env*
+vercel-admin.txt
+.ruff_cache/

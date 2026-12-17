@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -29,7 +30,6 @@
       box-shadow: 0 8px 18px rgba(0,0,0,0.45);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative;
-      animation: dealCard 0.24s ease-out;
     }
     .card.back {
       background: repeating-linear-gradient(45deg, #1e293b, #1e293b 6px, #0f172a 6px, #0f172a 12px);
@@ -211,6 +211,7 @@
       // Dealer
       const dCards = document.getElementById('dealerCards');
       dCards.innerHTML = dealerHand.map((c, i) => cardHTML(c, dealerHidden && i === 1)).join('');
+      Motion.deal(dCards, dealerHand, dealerHidden);
       const dScore = dealerHidden && dealerHand.length ? cardNum(dealerHand[0].rank) : handScore(dealerHand);
       document.getElementById('dealerScore').textContent = dealerHand.length ? dScore : '0';
 
@@ -231,6 +232,7 @@
           </div>`;
       }).join('');
 
+      hands.forEach((h,i) => Motion.deal(pCont.children[i].children[1], h.cards));
       document.getElementById('betControls').classList.toggle('hidden', phase !== 'betting');
       document.getElementById('playControls').classList.toggle('hidden', phase !== 'playing');
 
@@ -261,8 +263,8 @@
       document.getElementById('statusText').textContent = 'Dealing VIP Blackjack...';
 
       for (let i = 0; i < 2; i++) {
-        hands[0].cards.push(draw()); sfx.card(); renderTable(); await wait(200);
-        dealerHand.push(draw()); sfx.card(); renderTable(); await wait(200);
+        hands[0].cards.push(draw()); sfx.card(); renderTable(); await wait(Motion.reduced() ? 30 : 365);
+        dealerHand.push(draw()); sfx.card(); renderTable(); await wait(Motion.reduced() ? 30 : 365);
       }
 
       if (handScore(hands[0].cards) === 21) {

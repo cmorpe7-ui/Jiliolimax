@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -244,24 +245,16 @@
       });
 
       const dome = document.getElementById('diceDome');
-      dome.classList.add('shaking');
       sfx.dice();
-
-      const anim = setInterval(() => {
-        for (let i = 0; i < 3; i++) {
-          const f = 1 + Math.floor(Math.random() * 6);
-          document.getElementById('d' + i).className = `fa-solid ${DICE_ICONS[f]} text-3xl ${i === 1 ? 'text-rose-400' : 'text-amber-300'}`;
-        }
-      }, 85);
-
-      await new Promise(r => setTimeout(r, 950));
-      clearInterval(anim);
-      dome.classList.remove('shaking');
-
       const dice = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6));
-      dice.forEach((f, i) => {
-        document.getElementById('d' + i).className = `fa-solid ${DICE_ICONS[f]} text-3xl ${i === 1 ? 'text-rose-400' : 'text-amber-300'}`;
-      });
+      await Promise.all(dice.map(async (f, i) => {
+        const el = document.getElementById('d' + i);
+        const faces = [f, ...[1,2,3,4,5,6].filter(n => n !== f)].map(name => ({
+          name, text: i === 1 ? '#fb7185' : '#fcd34d', bg: '#1e293b'
+        }));
+        await Motion.toss(el, faces, i);
+        el.className = `fa-solid ${DICE_ICONS[f]} text-3xl ${i === 1 ? 'text-rose-400' : 'text-amber-300'}`;
+      }));
 
       const sum = dice[0] + dice[1] + dice[2];
       const isTriple = dice[0] === dice[1] && dice[1] === dice[2];

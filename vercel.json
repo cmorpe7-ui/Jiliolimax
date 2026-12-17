@@ -6,5 +6,13 @@
       "destination": "/",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/account.py": {
+      "includeFiles": "index.html",
+      "regions": [
+        "sin1"
+      ]
+    }
+  }
 }

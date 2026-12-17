@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -358,17 +359,36 @@
 
       await new Promise(resolve => {
         const start = performance.now();
-        const dur = 2800;
+        const dur = Motion.reduced() ? 1 : 3400;
+        const pointer = canvas.previousElementSibling;
+        let lastTap = 0;
         function frame(now) {
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3.2);
           angle = startAngle + (endAngle - startAngle) * ease;
-          const segStep = Math.floor(angle / slice);
+          const segStep = Math.floor(angle / slice + .5);
           if (segStep !== lastSegIdx) {
             lastSegIdx = segStep;
+            if (!Motion.reduced() && now-lastTap > 65) {
+              lastTap = now;
+              pointer.animate([{rotate:'-34deg'},{rotate:'6deg'},{rotate:'0deg'}],100);
+            }
             sfx.wheelTick();
           }
           drawWheel();
+          ctx.save();
+          ctx.translate(125,125);
+          ctx.rotate(angle - segStep*slice - Math.PI/2);
+          ctx.beginPath();
+          ctx.moveTo(32,0);
+          ctx.arc(0,0,114,-slice/2,slice/2);
+          ctx.closePath();
+          ctx.strokeStyle = '#fff5b0';
+          ctx.lineWidth = 2;
+          ctx.shadowColor = '#ffb820';
+          ctx.shadowBlur = 9;
+          ctx.stroke();
+          ctx.restore();
           if (t < 1) requestAnimationFrame(frame);
           else resolve();
         }

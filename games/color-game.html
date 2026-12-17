@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -245,35 +246,16 @@
       sfx.dice();
 
       const finalIds = [0, 1, 2].map(() => COLORS[Math.floor(Math.random() * 6)].id);
-      const locked = [false, false, false];
-      const interval = setInterval(() => {
-        for (let i = 0; i < 3; i++) {
-          if (locked[i]) continue;
-          const c = COLORS[Math.floor(Math.random() * 6)];
-          const el = document.getElementById('die' + i);
-          el.style.backgroundColor = c.bg;
-          el.style.color = c.text;
-          el.textContent = c.name;
-          el.classList.add('rolling');
-        }
-      }, 80);
-
-      // Staggered die-by-die reveal for suspense!
-      for (let i = 0; i < 3; i++) {
-        await new Promise(r => setTimeout(r, i === 2 ? 420 : 320));
-        locked[i] = true;
-        const c = COLOR_MAP[finalIds[i]];
+      await Promise.all(finalIds.map(async (id, i) => {
         const el = document.getElementById('die' + i);
-        el.classList.remove('rolling');
+        const c = COLOR_MAP[id];
+        await Motion.toss(el, [c, ...COLORS.filter(other => other.id !== id)], i);
         el.style.backgroundColor = c.bg;
         el.style.color = c.text;
         el.textContent = c.name;
-        el.classList.add('rfx-pop-in');
-        setTimeout(() => el.classList.remove('rfx-pop-in'), 380);
         sfx.reelStop(i + 1);
-        fx.burstEl(el, [c.bg, '#fde047', '#ffffff'], 16);
-      }
-      clearInterval(interval);
+        if (!Motion.reduced()) fx.burstEl(el, [c.bg, '#fde047', '#ffffff'], 12);
+      }));
       lastResult = finalIds;
 
       const counts = {};

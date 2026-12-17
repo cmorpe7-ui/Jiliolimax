@@ -27,7 +27,8 @@ let reminder = Number(localStorage.getItem('rp.reminder')) || 30,
 const account = () => player || guest;
 
 async function api(action, data = {}) {
-  const response = await fetch('/api/' + action, {
+  const endpoint = location.protocol === 'https:' ? '/api/account?action=' : '/api/';
+  const response = await fetch(endpoint + action, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...data, player: player?.id }),
@@ -171,8 +172,9 @@ function historyLine(t) {
 function renderActivity() {
   const a = account(),
     last = a.history[0];
+  $id('guestActions').hidden = !online || !!player;
   $id('accountBtn').querySelector('img').src = img(icons.includes(a.avatar) ? a.avatar : 'crown');
-  $id('accountBtn').querySelector('span').textContent = player?.name || (online ? 'Sign in' : 'Guest');
+  $id('accountBtn').querySelector('span').textContent = player?.name || (online ? 'Log in' : 'Guest');
   $id('activityAmount').textContent = last ? money(last.delta) : formatPHP(appState.balance);
   $id('activityLabel').textContent = last
     ? 'Latest change · ' + (title(last.game) || last.kind)
@@ -216,15 +218,15 @@ function hub(view) {
   if (view === 'privacy')
     return display(
       'Privacy',
-      '<p>Guest history, preferences and credits stay in this browser. Clear site data to erase them. Local accounts, password hashes, messages, recovery hashes and play history are stored on this computer in the demo database. The local administrator can view accounts, activity and support messages.</p><p>Use a nickname and unique test password. Never enter payment or identity information. Styles and fonts load from third-party services. Deleting the local database removes all server accounts.</p>',
+      '<p>Guest history, preferences and credits stay in this browser. Clear site data to erase them. Accounts, password hashes, messages, recovery hashes and play history are stored in the demo database. The administrator can view accounts, activity and support messages.</p><p>Use a nickname and unique test password. Never enter payment or identity information. Styles and fonts load from third-party services.</p>',
     );
   if (view === 'profile') {
     const auth = player
       ? (player.name === 'admin' ? link('admin', 'Administrator') : '') +
         '<button onclick="signOut()">Sign out</button>'
       : online
-        ? link('login', 'Sign in') + link('register', 'Create account') + link('recover', 'Recover')
-        : '<p>Guest mode · Start the local server for accounts.</p>';
+        ? link('login', 'Log in') + link('register', 'Sign up') + link('recover', 'Recover')
+        : '<p>Guest mode · Account service unavailable.</p>';
     return display(
       player?.name || 'Guest profile',
       `<div class="links">${auth}</div>
@@ -255,8 +257,8 @@ function hub(view) {
     );
   if (view === 'support') {
     const tickets = player
-      ? `<form data-action="support"><label>Message the local operator<textarea name="message" maxlength="500" required></textarea></label><button>Send ticket</button></form><button onclick="refreshInbox()">Refresh replies</button>${a.tickets.map((t) => row(esc(t.message), esc(t.reply || 'Pending'))).join('')}`
-      : '<p>Sign in on the local server to send a support ticket.</p>';
+      ? `<form data-action="support"><label>Message the demo operator<textarea name="message" maxlength="500" required></textarea></label><button>Send ticket</button></form><button onclick="refreshInbox()">Refresh replies</button>${a.tickets.map((t) => row(esc(t.message), esc(t.reply || 'Pending'))).join('')}`
+      : '<p>Sign in to send a support ticket.</p>';
     return display(
       'Support inbox',
       back() +
@@ -265,11 +267,11 @@ function hub(view) {
     );
   }
   if (view === 'admin') return adminView().catch(report);
-  const label = { register: 'Create account', login: 'Sign in', recover: 'Reset password' }[view];
+  const label = { register: 'Sign up', login: 'Log in', recover: 'Reset password' }[view];
   const authLinks =
     view === 'login'
       ? '<div class="links">' +
-        link('register', 'Create account') +
+        link('register', 'Sign up') +
         link('recover', 'Recover') +
         '</div>'
       : '';
@@ -282,7 +284,7 @@ function hub(view) {
     ${view === 'register' ? '<button type="button" onclick="demoCode(this.form)">Send demo code</button><output id="inbox"></output><label>Verification code<input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label><label><input type="checkbox" required> I am 21 or older</label>' : ''}
     ${view === 'recover' ? '<label>Saved recovery code<input name="recovery" required></label>' : ''}
     <label>${view === 'login' ? 'Password' : 'New password'} · 10+ characters<input name="password" type="password" autocomplete="${view === 'login' ? 'current-password' : 'new-password'}" minlength="10" maxlength="128" required></label>
-    <button>${label}</button></form><p>Local demo only. Use test credentials.</p>`,
+    <button>${label}</button></form><p>Demo only. Use test credentials.</p>`,
   );
 }
 function avatar(id) {
@@ -323,7 +325,7 @@ async function adminView() {
   display(
     'Administrator',
     back() +
-      `<p>Local demo · Up to 100 recent records per section</p>
+      `<p>Demo · Up to 100 recent records per section</p>
     <details open><summary>Accounts (${data.players.length})</summary>${data.players.map((p) => row(esc(p.name) + (p.paused > now() ? ' · paused' : ''), money(p.balance))).join('')}</details>
     <details open><summary>Support (${data.tickets.length})</summary>${data.tickets.map((t) => `<form data-action="reply">${row(esc(t.name), esc(t.message))}<input name="id" type="hidden" value="${t.id}"><label>Reply<textarea name="reply" maxlength="500" required>${esc(t.reply || '')}</textarea></label><button>Save reply</button></form>`).join('')}</details>
     <details><summary>Credit activity</summary>${data.ledger.map((t) => row(esc(t.name) + ' · ' + (title(t.game) || t.kind) + '<small>' + dateLabel(t.stamp) + '</small>', money(t.delta))).join('')}</details>`,
@@ -385,13 +387,13 @@ async function initDemo() {
     )
     .join('');
   restore(null);
-  if (['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:') {
+  if (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname)) {
     try {
       const result = await api('state');
       online = true;
       restore(result.player);
     } catch {
-      showToast('Guest mode · Local accounts unavailable', 'error');
+      showToast('Guest mode · Accounts unavailable', 'error');
     }
   }
   ready = true;

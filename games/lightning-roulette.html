@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -320,24 +321,35 @@
       const endWheel = startWheel + Math.PI * 4 + Math.random() * Math.PI * 2;
       const pocketWorldAngle = endWheel + targetIdx * slice - Math.PI / 2;
       const startBall = ballAngle;
-      const endBall = pocketWorldAngle - Math.PI * 8;
+      // Always travel against the rotor, even after many rounds.
+      const turn = 2 * Math.PI;
+      const endBall = pocketWorldAngle - turn * (5 + Math.ceil((pocketWorldAngle-startBall)/turn));
       let lastTickStep = 0;
 
       await new Promise(resolve => {
         const start = performance.now();
-        const dur = 2500;
+        const dur = Motion.reduced() ? 1 : 3200;
         function frame(now) {
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3);
           wheelAngle = startWheel + (endWheel - startWheel) * ease;
-          ballAngle = startBall + (endBall - startBall) * ease;
-          ballRadius = 92 - Math.pow(t, 2) * 20;
+          const fall = Math.max(0,(t-.56)/.44);
+          const hop = Math.abs(Math.sin(fall*Math.PI*4))*(1-fall);
+          ballAngle = startBall + (endBall-startBall)*ease + hop*slice*.65;
+          ballRadius = 92 - 20*(1-(1-fall)**3) + hop*10;
           const tickStep = Math.floor(Math.abs(ballAngle) / (slice * 2.5));
           if (tickStep !== lastTickStep && t < 0.96) {
             lastTickStep = tickStep;
             sfx.wheelTick();
           }
           drawWheel();
+          for (let i=1; i<=10 && t<.85; i++) {
+            const a = ballAngle + i*.065*(1-t);
+            ctx.beginPath();
+            ctx.arc(canvas.width/2+Math.cos(a)*ballRadius,canvas.height/2+Math.sin(a)*ballRadius,5-i*.42,0,Math.PI*2);
+            ctx.fillStyle = `rgba(255,235,170,${(.85-t)*(1-i/10)})`;
+            ctx.fill();
+          }
           if (t < 1) requestAnimationFrame(frame);
           else resolve();
         }

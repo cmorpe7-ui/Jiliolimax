@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./motion.js"></script>
   <script src="./royalplus-sdk.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -169,6 +170,10 @@
         }
         ctx.save();
         ctx.beginPath();
+        ctx.ellipse(b.x,b.y+(b.height||0)+5,10,4,0,0,Math.PI*2);
+        ctx.fillStyle = '#0007';
+        ctx.fill();
+        ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 2, b.x, b.y, b.r);
         grad.addColorStop(0, '#ffffff');
@@ -277,20 +282,27 @@
 
       await new Promise(resolve => {
         const start = performance.now();
-        const duration = 1200;
+        const duration = Motion.reduced() ? 1 : 1640;
         function frame(now) {
           const p = Math.min(1, (now - start) / duration);
           balls.forEach((b, i) => {
-            const ease = 1 - Math.pow(1 - p, 3);
-            const wobble = Math.sin(p * Math.PI * (5 + i)) * (1 - p) * 52;
-            const hop = Math.abs(Math.sin(p * Math.PI * 4)) * (1 - p) * 28;
-            b.x = (60 + i * 150) + (b.target.x - (60 + i * 150)) * ease + wobble;
-            b.y = 12 + (b.target.y - 12) * ease - hop;
-            b.r = 9 + (1 - p) * 3.5;
+            const u = Math.max(0,Math.min(1,(p-i*.08)/.84));
+            const progress = 1-(1-u)**2;
+            const bounce = u*4;
+            const fraction = bounce%1;
+            b.height = 4*fraction*(1-fraction)*38*(1-u);
+            b.x = (60+i*150)*(1-progress)+b.target.x*progress + Math.sin(u*4*Math.PI)*24*(1-u);
+            b.y = 12+(b.target.y-12)*progress-b.height;
+            b.r = 9 + b.height*.12;
+            if (Math.floor(bounce)>b.bounces) {
+              b.bounces = Math.floor(bounce);
+              if (i===0 && !Motion.reduced()) sfx.bounce();
+            }
+            if (u===1) b.trail.length=0;
             b.trail.push({ x: b.x, y: b.y });
             if (b.trail.length > 9) b.trail.shift();
           });
-          if (Math.random() < 0.25 && p < 0.85) sfx.bounce();
+
           drawBoard();
           if (p < 1) requestAnimationFrame(frame);
           else resolve();
