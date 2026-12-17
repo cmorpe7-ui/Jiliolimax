@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120b07" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Wild Bounty Showdown — DEMO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,6 +34,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -40,6 +43,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background:
         radial-gradient(ellipse at 50% 25%, #4a2815 0%, #24130a 45%, #0e0805 100%);
       font-family: 'Cinzel', Georgia, serif;
@@ -97,12 +101,127 @@
       --anim-scale: 0.48;
     }
     @media (max-width: 480px) {
+      .ambient-backdrop {
+        display: none;
+      }
       #game-stage {
         width: 100vw;
         max-height: 100dvh;
         aspect-ratio: auto;
         border-left: none;
         border-right: none;
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .top-header {
+        padding: 6px 10px 2px;
+      }
+      .icon-btn-top {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+      .bet-step-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+      }
+      .dock-btn {
+        flex: 0 0 48px;
+        height: 48px;
+      }
+      .control-dock {
+        padding: 4px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      }
+      .modal-card {
+        -webkit-overflow-scrolling: touch;
+      }
+      .history-list, .preview-grid, .mult-track {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    /* Compact vertical layout for short mobile screens & embedded iframe modals */
+    @media (max-height: 700px) {
+      .top-header {
+        padding: 4px 10px 2px;
+      }
+      .logo-wrap {
+        min-height: 36px;
+        max-height: 44px;
+      }
+      .logo-wrap img {
+        max-height: 42px;
+      }
+      .mult-track-wrap {
+        margin: 1px 8px 3px;
+        padding: 2px 6px;
+      }
+      .mult-plaque {
+        height: 26px;
+        min-width: 42px;
+        font-size: 12px;
+      }
+      .cabinet-outer {
+        padding: 5px 4px 6px;
+      }
+      .reels-stage {
+        padding: 2px;
+      }
+      .feature-bar {
+        padding: 3px 10px 1px;
+      }
+      .status-bar {
+        margin: 2px 8px 2px;
+        padding: 3px 8px;
+      }
+      .stat-val {
+        font-size: 12px;
+      }
+      .control-dock {
+        padding: 2px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      }
+      #btn-spin {
+        width: 66px;
+        height: 66px;
+      }
+      .dock-btn {
+        flex: 0 0 44px;
+        height: 44px;
+      }
+      .bet-step-btn {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* Very short screens / mobile landscape */
+    @media (max-height: 540px) {
+      .top-header {
+        padding: 2px 8px;
+      }
+      .logo-wrap {
+        min-height: 28px;
+        max-height: 34px;
+      }
+      .logo-wrap img {
+        max-height: 32px;
+      }
+      .ways-plaque {
+        font-size: 8px;
+        padding: 0 8px;
+        top: -8px;
+      }
+      .sym-cell {
+        aspect-ratio: auto;
+        height: 100%;
+        min-height: 0;
+      }
+      .reel-track {
+        height: 100%;
+      }
+      #btn-spin {
+        width: 56px;
+        height: 56px;
       }
     }
     #game-stage.freespins-mode {
@@ -1654,20 +1773,39 @@
       const fxCanvas = document.getElementById('fx-canvas');
       const fxCtx = fxCanvas.getContext('2d');
       let particles = [];
+      let fxW = 400;
+      let fxH = 700;
+      let fxRunning = false;
+
+      function isMobileViewport() {
+        return window.innerWidth <= 480;
+      }
 
       function resizeFx() {
         const stage = document.getElementById('game-stage');
-        fxCanvas.width = stage.clientWidth;
-        fxCanvas.height = stage.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxW = stage.clientWidth || 400;
+        fxH = stage.clientHeight || 700;
+        fxCanvas.width = Math.floor(fxW * dpr);
+        fxCanvas.height = Math.floor(fxH * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener('resize', resizeFx);
 
+      function ensureFxLoop() {
+        if (fxRunning) return;
+        fxRunning = true;
+        requestAnimationFrame(tickFx);
+      }
+
       function spawnRing(x, y, maxRadius = 46, color = '#ffd85e') {
         particles.push({ x, y, radius: 6, maxRadius, life: 1, decay: 0.045, type: 'ring', color });
+        ensureFxLoop();
       }
 
       function spawnBurst(x, y, count = 14, type = 'spark') {
-        for (let i = 0; i < count; i++) {
+        const scaledCount = isMobileViewport() ? Math.max(4, Math.round(count * 0.65)) : count;
+        for (let i = 0; i < scaledCount; i++) {
           const angle = Math.random() * Math.PI * 2;
           const speed = (type === 'coin' ? 2.5 : 1.8) + Math.random() * (type === 'coin' ? 6.5 : 4.6);
           particles.push({
@@ -1681,11 +1819,12 @@
             color: Math.random() > 0.3 ? '#ffd85e' : (Math.random() > 0.5 ? '#ff9933' : '#fff6cc')
           });
         }
+        ensureFxLoop();
       }
 
       function spawnCoinFountain(count = 40) {
-        const cx = fxCanvas.width / 2;
-        const cy = fxCanvas.height * 0.55;
+        const cx = fxW / 2;
+        const cy = fxH * 0.55;
         spawnBurst(cx, cy, count, 'coin');
       }
 
@@ -1709,7 +1848,8 @@
       }
 
       function tickFx() {
-        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        fxCtx.clearRect(0, 0, fxW, fxH);
+        const shadowBlurPx = isMobileViewport() ? 0 : 6;
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= p.decay;
@@ -1743,15 +1883,21 @@
             fxCtx.fill();
           } else {
             fxCtx.fillStyle = p.color;
-            fxCtx.shadowColor = p.color;
-            fxCtx.shadowBlur = 6;
+            if (shadowBlurPx) {
+              fxCtx.shadowColor = p.color;
+              fxCtx.shadowBlur = shadowBlurPx;
+            }
             fxCtx.beginPath();
             fxCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
             fxCtx.fill();
           }
           fxCtx.restore();
         }
-        requestAnimationFrame(tickFx);
+        if (particles.length > 0) {
+          requestAnimationFrame(tickFx);
+        } else {
+          fxRunning = false;
+        }
       }
 
       /* =========================================================
@@ -2126,7 +2272,7 @@
           triggerCabinetShake(true);
           Sound.play('big');
           spawnCoinFountain(ratio >= 60 ? 75 : (ratio >= 35 ? 55 : 38));
-          spawnRing(fxCanvas.width / 2, fxCanvas.height * 0.48, 180, '#ffd85e');
+          spawnRing(fxW / 2, fxH * 0.48, 180, '#ffd85e');
 
           const durMs = ratio >= 60 ? 1800 : 1400;
           const start = performance.now();
@@ -2667,8 +2813,9 @@
         }
       };
 
-      // Ambient Dust Motes
+      // Ambient Dust Motes (desktop backdrop only; hidden on mobile)
       function spawnDustMotes() {
+        if (isMobileViewport()) return;
         const bg = document.getElementById('ambient-backdrop');
         for (let i = 0; i < 18; i++) {
           const d = document.createElement('div');
@@ -2689,7 +2836,6 @@
         state.grid = generateInitialGrid(false);
         spawnDustMotes();
         resizeFx();
-        tickFx();
         SpriteManager.preloadDefaults();
         SpriteManager.applyUiArt();
         renderMultipliers();

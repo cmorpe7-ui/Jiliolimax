@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>RoyalPlus Slot Studio</title>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -89,12 +89,12 @@
     </div>
   </header>
 
-  <main class="flex-1 min-h-0 flex flex-col justify-between p-2.5 sm:p-4 gap-2.5 max-w-4xl w-full mx-auto">
+  <main class="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between p-2.5 sm:p-4 gap-2 sm:gap-2.5 max-w-4xl w-full mx-auto">
     <!-- PROGRESSIVE JACKPOT METERS OR MULTIPLIER RAIL -->
     <div id="topFeatureBar" class="w-full"></div>
 
     <!-- REEL STAGE -->
-    <div class="relative flex-1 min-h-[250px] max-h-[440px] rounded-2xl border-2 border-amber-500/40 bg-[#0a101b]/95 p-2.5 sm:p-3.5 flex flex-col justify-between shadow-2xl">
+    <div class="relative flex-1 min-h-[210px] sm:min-h-[250px] max-h-[440px] rounded-2xl border-2 border-amber-500/40 bg-[#0a101b]/95 p-2 sm:p-3.5 flex flex-col justify-between shadow-2xl">
       <div class="flex items-center justify-between text-xs mb-2">
         <span id="statusText" class="font-bold text-amber-300 truncate">Ready to spin!</span>
         <span id="featureCounter" class="hidden mono px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black"></span>

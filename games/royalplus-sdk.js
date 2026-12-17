@@ -175,10 +175,36 @@
     }
 
     injectStyles() {
+      if (document.querySelector) {
+        const vp = document.querySelector('meta[name="viewport"]');
+        if (vp && vp.content && !vp.content.includes('viewport-fit')) {
+          vp.content += ', viewport-fit=cover';
+        }
+      }
       if (document.getElementById('royal-fx-styles')) return;
       const st = document.createElement('style');
       st.id = 'royal-fx-styles';
       st.textContent = `
+        *, *::before, *::after {
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+          height: 100dvh !important;
+          overscroll-behavior: none;
+        }
+        body {
+          padding-top: env(safe-area-inset-top, 0px);
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .overflow-y-auto, .overflow-auto {
+          -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 640px) {
+          button:not(.w-7):not(.h-7), [role="button"] {
+            min-height: 36px;
+          }
+        }
         @keyframes rfx-shake-sm {
           0%,100% { transform: translate(0,0); }
           20% { transform: translate(-3px, 2px); }
@@ -282,9 +308,10 @@
     }
 
     burst(x, y, color = '#fde047', count = 18) {
+      const n = global.innerWidth <= 480 ? Math.max(5, Math.round(count * 0.65)) : count;
       const palette = Array.isArray(color) ? color : [color, '#ffffff', '#f5b942'];
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
         const spd = 2.2 + Math.random() * 5.8;
         this.particles.push({
           kind: 'spark',
@@ -308,9 +335,10 @@
     }
 
     coinFountain(count = 26, originX = null, originY = null) {
+      const n = global.innerWidth <= 480 ? Math.max(8, Math.round(count * 0.65)) : count;
       const ox = originX ?? global.innerWidth / 2;
       const oy = originY ?? global.innerHeight * 0.65;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < n; i++) {
         const spread = (Math.random() - 0.5) * 10.5;
         this.particles.push({
           kind: 'coin',
@@ -330,8 +358,9 @@
     }
 
     confetti(count = 45) {
+      const n = global.innerWidth <= 480 ? Math.max(12, Math.round(count * 0.65)) : count;
       const colors = ['#fde047', '#10b981', '#e11d48', '#38bdf8', '#f59e0b', '#ffffff'];
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < n; i++) {
         this.particles.push({
           kind: 'confetti',
           x: Math.random() * global.innerWidth,
