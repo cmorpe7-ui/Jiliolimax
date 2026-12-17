@@ -535,17 +535,39 @@
   /* =========================================================================
      3. TWO-WAY LOBBY WALLET BRIDGE
   ========================================================================= */
+  const WALLET_STORAGE_KEY = 'royalplus_wallet_balance';
+
+  function readStoredWalletBalance() {
+    try {
+      const raw = global.localStorage && global.localStorage.getItem(WALLET_STORAGE_KEY);
+      if (raw === null || raw === '') return null;
+      const val = parseFloat(raw);
+      return Number.isFinite(val) && val >= 0 ? Number(val.toFixed(2)) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeStoredWalletBalance(val) {
+    try {
+      if (global.localStorage && Number.isFinite(val) && val >= 0) {
+        global.localStorage.setItem(WALLET_STORAGE_KEY, String(Number(val.toFixed(2))));
+      }
+    } catch (e) {}
+  }
+
   class RoyalBridge {
     constructor(options = {}) {
       const params = new URLSearchParams(global.location.search);
       const urlMode = (params.get('mode') || 'real').toLowerCase();
       const urlBal = parseFloat(params.get('balance'));
+      const storedBal = readStoredWalletBalance();
 
       this.gameId = options.gameId || params.get('game') || 'unknown-game';
       this.mode = urlMode === 'demo' ? 'demo' : 'real';
       this.balance = Number.isFinite(urlBal) && urlBal >= 0
-        ? urlBal
-        : (this.mode === 'demo' ? 50000 : 10000);
+        ? Number(urlBal.toFixed(2))
+        : (storedBal !== null ? storedBal : 10000);
       this.listeners = new Set();
       this.sfx = new SoundEngine();
       this.fx = new RoyalFX();
@@ -560,8 +582,18 @@
           if (typeof data.balance === 'number' && Number.isFinite(data.balance)) {
             if (this.mode === 'real' || data.type === 'ROYALPLUS_INIT') {
               this.balance = Math.max(0, Number(data.balance.toFixed(2)));
+              if (this.mode === 'real') writeStoredWalletBalance(this.balance);
             }
           }
+          this._emit();
+        }
+      });
+
+      global.addEventListener('storage', (event) => {
+        if (!event || event.key !== WALLET_STORAGE_KEY || this.mode !== 'real') return;
+        const next = parseFloat(event.newValue);
+        if (Number.isFinite(next) && next >= 0 && next !== this.balance) {
+          this.balance = Number(next.toFixed(2));
           this._emit();
         }
       });
@@ -594,14 +626,17 @@
       this.balance = Math.max(0, Number(newBalance.toFixed(2)));
       this._emit();
 
-      if (this.mode === 'real' && global.parent && global.parent !== global) {
-        try {
-          global.parent.postMessage({
-            type: 'ROYALPLUS_BALANCE_SYNC',
-            gameId: this.gameId,
-            balance: this.balance
-          }, '*');
-        } catch (e) {}
+      if (this.mode === 'real') {
+        writeStoredWalletBalance(this.balance);
+        if (global.parent && global.parent !== global) {
+          try {
+            global.parent.postMessage({
+              type: 'ROYALPLUS_BALANCE_SYNC',
+              gameId: this.gameId,
+              balance: this.balance
+            }, '*');
+          } catch (e) {}
+        }
       }
       return true;
     }
@@ -621,6 +656,7 @@
     }
 
     refillDemo(amount = 50000) {
+      if (this.mode !== 'demo') return;
       this.setBalance(this.balance + amount);
       this.sfx.win();
       this.fx.coinFountain(18);

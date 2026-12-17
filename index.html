@@ -890,9 +890,28 @@
     /* =======================================================================
        1. APPLICATION STATE
     ======================================================================= */
+    const WALLET_STORAGE_KEY = 'royalplus_wallet_balance';
+    function loadPersistedBalance() {
+      try {
+        const raw = localStorage.getItem(WALLET_STORAGE_KEY);
+        if (raw !== null && raw !== '') {
+          const val = parseFloat(raw);
+          if (Number.isFinite(val) && val >= 0) return Number(val.toFixed(2));
+        }
+      } catch (e) {}
+      return 10000.00;
+    }
+    function persistBalance(val) {
+      try {
+        if (Number.isFinite(val) && val >= 0) {
+          localStorage.setItem(WALLET_STORAGE_KEY, String(Number(val.toFixed(2))));
+        }
+      } catch (e) {}
+    }
+
     const appState = {
       isLoggedIn: false,
-      balance: 10000.00,
+      balance: loadPersistedBalance(),
       activeCategory: 'all',
       searchQuery: '',
       favorites: new Set(['super-ace-deluxe', 'color-game', 'speed-baccarat']),
@@ -1326,7 +1345,7 @@
       const iframe = document.getElementById('playable-game-frame');
       if (!iframe || !iframe.contentWindow || !appState.currentGameLaunch) return;
       const mode = appState.currentGameLaunch.mode === 'DEMO' ? 'demo' : 'real';
-      const balanceToSend = mode === 'demo' ? 50000 : Number(appState.balance.toFixed(2));
+      const balanceToSend = Number(appState.balance.toFixed(2));
       try {
         iframe.contentWindow.postMessage({
           type,
@@ -1338,15 +1357,27 @@
     }
 
     function updateBalanceUI() {
+      appState.balance = Math.max(0, Number(appState.balance.toFixed(2)));
+      persistBalance(appState.balance);
       const formatted = formatPHP(appState.balance);
       document.getElementById('headerBalanceText').textContent = formatted;
       document.getElementById('cashierBalanceDisplay').textContent = formatted;
       document.getElementById('gmBalance').textContent = formatted;
       if (appState.currentGameLaunch) {
-        appState.currentGameLaunch.playerBalance = Number(appState.balance.toFixed(2));
+        appState.currentGameLaunch.playerBalance = appState.balance;
         document.getElementById('gmPayloadJson').textContent = JSON.stringify(appState.currentGameLaunch, null, 2);
       }
     }
+
+    window.addEventListener('storage', (event) => {
+      if (!event || event.key !== WALLET_STORAGE_KEY) return;
+      const next = parseFloat(event.newValue);
+      if (Number.isFinite(next) && next >= 0 && next !== appState.balance) {
+        appState.balance = Number(next.toFixed(2));
+        updateBalanceUI();
+        pushWalletToIframe('ROYALPLUS_WALLET_UPDATE');
+      }
+    });
 
     // Validated postMessage hook for two-way PHP wallet sync with embedded games
     window.addEventListener('message', (event) => {
@@ -1381,7 +1412,7 @@
     ======================================================================= */
     function buildEmbedUrl(baseUrl, mode) {
       const sep = baseUrl.includes('?') ? '&' : '?';
-      const bal = mode === 'demo' ? 50000 : Number(appState.balance.toFixed(2));
+      const bal = Number(appState.balance.toFixed(2));
       return `${baseUrl}${sep}mode=${encodeURIComponent(mode)}&balance=${encodeURIComponent(bal)}`;
     }
 

@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rye&display=swap" rel="stylesheet" />
+  <script src="./royalplus-sdk.js"></script>
   <style>
     :root {
       --bg-night: #120b07;
@@ -147,6 +148,11 @@
       color: #fff6dc;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
+    }
+    .demo-badge.play-mode {
+      background: linear-gradient(180deg, #16a34a, #065f46);
+      border-color: #86efac;
+      color: #ecfdf5;
     }
     .logo-wrap {
       flex: 1;
@@ -1098,7 +1104,7 @@
 
     <!-- Header -->
     <header class="top-header">
-      <div class="demo-badge">DEMO</div>
+      <div class="demo-badge play-mode" id="mode-badge">PLAY</div>
       <div class="logo-wrap" id="logo-container">
         <div class="logo-text">WILD BOUNTY<span class="logo-sub">SHOWDOWN</span></div>
       </div>
@@ -1136,7 +1142,7 @@
     <div class="status-bar">
       <div class="stat-box">
         <span class="stat-label">BALANCE</span>
-        <span class="stat-val" id="val-balance">₱100,000.00</span>
+        <span class="stat-val" id="val-balance">₱10,000.00</span>
       </div>
       <div class="stat-box">
         <span class="stat-label">WIN</span>
@@ -1184,7 +1190,7 @@
           Guarantees <strong>3+ SCATTER</strong> symbols to trigger <strong>10 Free Spins</strong> starting at <strong>x8</strong> multiplier!
         </p>
         <div style="font-size:22px;font-weight:900;color:#ffd86b;font-variant-numeric:tabular-nums;" id="buy-cost-display">₱750.00</div>
-        <div style="font-size:10px;color:#d6a965;margin-top:2px;">(75× Current Bet · Demo Balance)</div>
+        <div style="font-size:10px;color:#d6a965;margin-top:2px;">(75× Current Bet)</div>
         <div class="btn-row">
           <button class="modal-btn secondary" id="btn-buy-cancel">CANCEL</button>
           <button class="modal-btn" id="btn-buy-confirm">BUY NOW</button>
@@ -1261,8 +1267,8 @@
             <span>Sound Effects</span>
             <button class="tab-btn active" id="menu-sound-toggle">ON</button>
           </div>
-          <div class="btn-row">
-            <button class="modal-btn secondary" id="btn-reset-demo">RESET ₱100,000</button>
+          <div class="btn-row" id="reset-demo-row">
+            <button class="modal-btn secondary" id="btn-reset-demo">+₱50,000 DEMO REFILL</button>
           </div>
         </div>
 
@@ -1324,7 +1330,10 @@
       const BET_LADDER = [1, 2, 5, 10, 20, 50, 100, 200, 500];
       const FEATURE_BUY_MULT = 75;
       const STORAGE_KEY = 'wild_bounty_showdown_demo_v1';
-      const DEFAULT_BALANCE = 100000;
+      const bridge = window.RoyalSDK
+        ? window.RoyalSDK.createBridge({ gameId: 'wild-bounty-showdown' })
+        : null;
+      const DEFAULT_BALANCE = bridge ? bridge.balance : 10000;
 
       // Paytable values are multiplied by (bet / 20) per winning way
       const SYMBOLS = {
@@ -1812,14 +1821,34 @@
       function loadState() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-          if (typeof saved.balance === 'number' && isFinite(saved.balance)) state.balance = saved.balance;
           if (typeof saved.betIdx === 'number' && BET_LADDER[saved.betIdx]) state.betIdx = saved.betIdx;
         } catch (_) {}
+        if (bridge) state.balance = bridge.balance;
       }
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ balance: state.balance, betIdx: state.betIdx }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ betIdx: state.betIdx }));
         } catch (_) {}
+      }
+
+      function applyModeUI(mode) {
+        const badge = document.getElementById('mode-badge');
+        const isDemo = mode === 'demo';
+        if (badge) {
+          badge.textContent = isDemo ? 'DEMO' : 'PLAY';
+          badge.classList.toggle('play-mode', !isDemo);
+        }
+        const resetRow = document.getElementById('reset-demo-row');
+        if (resetRow) resetRow.style.display = isDemo ? 'flex' : 'none';
+      }
+
+      if (bridge) {
+        bridge.onChange(({ balance, mode }) => {
+          state.balance = balance;
+          const balEl = document.getElementById('val-balance');
+          if (balEl) balEl.textContent = fmtPeso(balance);
+          applyModeUI(mode);
+        });
       }
 
       function getBet() { return BET_LADDER[state.betIdx]; }
@@ -2183,13 +2212,14 @@
 
         const bet = getBet();
         if (!state.inFreeSpins && !isBuyFeature) {
-          if (state.balance < bet) {
-            document.getElementById('status-msg').textContent = 'INSUFFICIENT DEMO BALANCE';
+          const debited = bridge ? bridge.debit(bet) : (state.balance >= bet && ((state.balance -= bet), true));
+          if (!debited) {
+            document.getElementById('status-msg').textContent = 'INSUFFICIENT WALLET BALANCE';
             state.autoLeft = 0;
             updateHUD();
             return;
           }
-          state.balance -= bet;
+          if (bridge) state.balance = bridge.balance;
           emit('balance_change', { balance: state.balance });
         }
 
@@ -2282,10 +2312,15 @@
           const cascadeRaw = wins.reduce((s, w) => s + w.rawPayout, 0);
           const cascadePay = Math.round(cascadeRaw * activeMult * 100) / 100;
           const prevWin = state.spinWinTotal;
-          const prevBal = state.balance;
+          const prevBal = bridge ? bridge.balance : state.balance;
           state.spinWinTotal += cascadePay;
           state.lastWin = state.spinWinTotal;
-          state.balance += cascadePay;
+          if (bridge) {
+            bridge.credit(cascadePay);
+            state.balance = bridge.balance;
+          } else {
+            state.balance += cascadePay;
+          }
 
           const totalWays = wins.reduce((s, w) => s + w.ways, 0);
           Sound.playWin(state.multIdx);
@@ -2536,12 +2571,13 @@
         });
         document.getElementById('btn-buy-confirm').addEventListener('click', () => {
           const cost = getBet() * FEATURE_BUY_MULT;
-          if (state.balance < cost) {
+          const debited = bridge ? bridge.debit(cost) : (state.balance >= cost && ((state.balance -= cost), true));
+          if (!debited) {
             document.getElementById('status-msg').textContent = 'NOT ENOUGH BALANCE';
             document.getElementById('modal-buy').classList.remove('open');
             return;
           }
-          state.balance -= cost;
+          if (bridge) state.balance = bridge.balance;
           emit('balance_change', { balance: state.balance });
           saveState();
           updateHUD();
@@ -2627,18 +2663,23 @@
 
       // Public Integration API
       window.WildBountyAPI = {
-        getBalance: () => state.balance,
+        getBalance: () => bridge ? bridge.balance : state.balance,
         setBalance: (amount) => {
           const val = Number(amount);
           if (isFinite(val) && val >= 0) {
-            state.balance = val;
+            if (bridge) {
+              bridge.setBalance(val);
+              state.balance = bridge.balance;
+            } else {
+              state.balance = val;
+            }
             saveState();
             updateHUD();
             emit('balance_change', { balance: state.balance });
           }
         },
         getState: () => ({
-          balance: state.balance,
+          balance: bridge ? bridge.balance : state.balance,
           bet: getBet(),
           multiplier: MULTIPLIERS[state.multIdx],
           inFreeSpins: state.inFreeSpins,
@@ -2647,7 +2688,12 @@
         }),
         triggerSpin: () => runSpin(false),
         resetDemo: () => {
-          state.balance = DEFAULT_BALANCE;
+          if (bridge && bridge.mode === 'demo') {
+            bridge.refillDemo(50000);
+            state.balance = bridge.balance;
+          } else if (!bridge) {
+            state.balance = DEFAULT_BALANCE;
+          }
           state.lastWin = 0;
           state.autoLeft = 0;
           state.inFreeSpins = false;
