@@ -54,6 +54,15 @@
         linear-gradient(180deg, #0d1624 0%, #09101a 100%);
       border: 2px solid rgba(245, 185, 66, 0.5);
       box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 185, 66, 0.14);
+      overflow: hidden;
+      --row-gap: 6px;
+      --anim-scale: 1;
+    }
+    @media (min-width: 640px) {
+      .reel-frame { --row-gap: 8px; }
+    }
+    .reel-frame.turbo-mode {
+      --anim-scale: 0.5;
     }
     .reel-frame.freespin-mode {
       border-color: rgba(251, 146, 60, 0.9);
@@ -68,19 +77,44 @@
       box-shadow: inset 0 0 48px rgba(249, 115, 22, 0.28), 0 0 54px rgba(245, 185, 66, 0.52);
     }
 
-    @keyframes col-slam {
-      0% { transform: translateY(-44px) scale(0.92); opacity: 0.2; }
-      65% { transform: translateY(6px) scale(1.03); opacity: 1; }
-      85% { transform: translateY(-2px) scale(0.99); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+    @keyframes card-fall-out {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(calc(4.6 * (100% + var(--row-gap)))); opacity: 0.85; }
     }
-    .anim-slam { animation: col-slam 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-fall-out {
+      animation: card-fall-out calc(0.22s * var(--anim-scale)) cubic-bezier(0.55, 0.05, 0.85, 0.35) calc(var(--delay, 0ms) * var(--anim-scale)) forwards;
+      will-change: transform;
+    }
+
+    @keyframes card-fall-in {
+      0% { transform: translateY(calc(var(--drop-rows, 4.4) * (-100% - var(--row-gap)))); }
+      78% { transform: translateY(5px); }
+      90% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+    .anim-fall-in {
+      animation: card-fall-in calc(var(--drop-dur, 0.34s) * var(--anim-scale)) cubic-bezier(0.28, 0.02, 0.42, 1) calc(var(--delay, 0ms) * var(--anim-scale)) both;
+      will-change: transform;
+    }
 
     @keyframes scatter-pulse {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)); }
       50% { transform: scale(1.09); filter: drop-shadow(0 0 22px rgba(254, 240, 138, 1)); }
     }
-    .anim-scatter { animation: scatter-pulse 0.55s ease-in-out infinite; z-index: 12; }
+    .anim-scatter { z-index: 12; }
+    .anim-scatter .card-img {
+      animation: scatter-pulse 0.55s ease-in-out calc(0.34s * var(--anim-scale)) infinite;
+    }
+
+    @keyframes joker-reveal {
+      0% { transform: scale(0.8); filter: brightness(1.4); }
+      60% { transform: scale(1.08); filter: brightness(1.15); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .anim-joker-reveal {
+      animation: joker-reveal calc(0.28s * var(--anim-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 11;
+    }
 
     .card-tile {
       position: relative;
@@ -172,11 +206,6 @@
       0% { transform: translateX(-130%); }
       45%, 100% { transform: translateX(160%); }
     }
-    @keyframes tile-drop {
-      0% { transform: translateY(-40px) scale(0.92); opacity: 0; }
-      70% { transform: translateY(4px) scale(1.02); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
     @keyframes tile-win-pulse {
       0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px #fde047) brightness(1.08); }
       50% { transform: scale(1.08); filter: drop-shadow(0 0 22px #fef08a) brightness(1.22); }
@@ -191,19 +220,18 @@
       100% { transform: rotateY(0deg) scale(1.05); }
     }
     @keyframes reel-blur {
-      0%, 100% { transform: translateY(0); filter: blur(0.6px); }
-      50% { transform: translateY(8px); filter: blur(2.6px); }
+      0% { transform: translateY(-12px); filter: blur(1.4px); }
+      100% { transform: translateY(14px); filter: blur(1.8px); }
     }
     @keyframes spin-coin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
 
-    .anim-drop { animation: tile-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-win { animation: tile-win-pulse 0.45s ease-in-out infinite; z-index: 10; }
-    .anim-pop { animation: tile-pop 0.28s ease-in forwards; }
-    .anim-flip { animation: joker-flip 0.45s ease-in-out; z-index: 11; }
-    .anim-spin { animation: reel-blur 0.14s linear infinite; }
+    .anim-pop { animation: tile-pop calc(0.26s * var(--anim-scale)) ease-in forwards; }
+    .anim-flip { animation: joker-flip calc(0.42s * var(--anim-scale)) ease-in-out; z-index: 11; }
+    .anim-spin { animation: reel-blur 0.12s linear infinite; }
 
     .mult-badge {
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
@@ -542,8 +570,8 @@
       }
     }
 
-    function tileHTML(cell, col, row, animClass = '') {
-      let cls = 'card-tile ' + animClass;
+    function tileHTML(cell, col, row, animClass = '', styleAttr = '') {
+      let cls = 'card-tile' + (animClass ? ' ' + animClass : '');
       let inner = '';
 
       if (cell.type === 'SC') {
@@ -577,15 +605,29 @@
         }
       }
 
-      return `<div data-col="${col}" data-row="${row}" class="${cls}">${inner}</div>`;
+      const stylePart = styleAttr ? ` style="${styleAttr}"` : '';
+      return `<div data-col="${col}" data-row="${row}" class="${cls}"${stylePart}>${inner}</div>`;
     }
 
-    function renderGrid(animClass = '') {
+    function renderGrid(dropMeta = null) {
       const container = document.getElementById('reelGrid');
       const items = [];
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
-          items.push(tileHTML(state.grid[c][r], c, r, animClass));
+          let anim = '';
+          let style = '';
+          if (dropMeta) {
+            const meta = dropMeta[c][r];
+            if (meta.dropRows > 0) {
+              anim = 'anim-fall-in';
+              const dur = Math.round(205 + meta.dropRows * 42);
+              const delay = (ROWS - 1 - r) * 24 + c * 14;
+              style = `--drop-rows:${meta.dropRows};--drop-dur:${dur}ms;--delay:${delay}ms`;
+            } else if (meta.flipped) {
+              anim = 'anim-joker-reveal';
+            }
+          }
+          items.push(tileHTML(state.grid[c][r], c, r, anim, style));
         }
       }
       container.innerHTML = items.join('');
@@ -712,14 +754,20 @@
       sfx.spin();
       document.getElementById('cascadeInfo').textContent = isFree ? 'Free Spin Rolling...' : 'Spinning 1,024 Ways...';
 
-      // Spin blur phase — flip tiles to ornate card backs while reels roll
-      document.querySelectorAll('.card-tile').forEach(el => {
-        el.innerHTML = `<img src="${ASSETS.cardBack}" alt="" class="card-img" />`;
-        el.className = 'card-tile anim-spin';
-      });
-      await sleep(220);
+      // Drop existing cards cleanly downward out of the reel frame
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          const el = getTileEl(c, r);
+          if (el) {
+            el.classList.remove('anim-fall-in', 'anim-scatter', 'anim-win', 'anim-joker-reveal');
+            el.style.setProperty('--delay', `${(ROWS - 1 - r) * 16 + c * 16}ms`);
+            el.classList.add('anim-fall-out');
+          }
+        }
+      }
+      await sleep(255);
 
-      // Staggered column-by-column slam stop with Scatter Anticipation Tease
+      // Staggered column-by-column gravity fall-in with Scatter Anticipation Tease
       const nextGrid = generateGrid(isBuyBonus ? 3 : 0);
       let scattersSeen = 0;
       let anticipationTriggered = false;
@@ -732,31 +780,44 @@
             document.getElementById('cascadeInfo').textContent = '✨ SCATTER TEASE! 1 more Scatter for FREE GAMES!';
             sfx.anticipation();
           }
+          for (let r = 0; r < ROWS; r++) {
+            const el = getTileEl(c, r);
+            if (el) {
+              el.innerHTML = `<img src="${ASSETS.cardBack}" alt="" class="card-img" />`;
+              el.className = 'card-tile anim-spin';
+              el.removeAttribute('style');
+            }
+          }
           await sleep(360);
-        } else {
-          await sleep(105);
+        } else if (c > 0) {
+          await sleep(85);
         }
 
         state.grid[c] = nextGrid[c];
+        const impactMs = state.turbo ? 130 : 260;
         for (let r = 0; r < ROWS; r++) {
           const oldEl = getTileEl(c, r);
           if (oldEl) {
             const cell = state.grid[c][r];
             const wrapper = document.createElement('div');
-            wrapper.innerHTML = tileHTML(cell, c, r, 'anim-slam' + (cell.type === 'SC' ? ' anim-scatter' : ''));
+            const delay = (ROWS - 1 - r) * 32;
+            const style = `--drop-rows:4.4;--drop-dur:330ms;--delay:${delay}ms`;
+            wrapper.innerHTML = tileHTML(cell, c, r, 'anim-fall-in' + (cell.type === 'SC' ? ' anim-scatter' : ''), style);
             const newEl = wrapper.firstElementChild;
             oldEl.replaceWith(newEl);
             if (cell.type === 'SC') {
               scattersSeen++;
-              fx.burstEl(newEl, '#fde047', 16);
-              fx.floatEl(newEl, 'SCATTER!', '#fef08a', 16);
+              setTimeout(() => {
+                fx.burstEl(newEl, '#fde047', 16);
+                fx.floatEl(newEl, 'SCATTER!', '#fef08a', 16);
+              }, impactMs + (state.turbo ? Math.round(delay * 0.5) : delay));
             }
           }
         }
-        sfx.reelStop(c);
+        setTimeout(() => sfx.reelStop(c), impactMs);
       }
       frameEl.classList.remove('anticipation-glow');
-      await sleep(200);
+      await sleep(350);
 
       // Cascade loop
       while (true) {
@@ -791,6 +852,7 @@
         // Process Golden Card → Joker flips & normal removals with bursts
         const bigJokerTriggers = [];
         const removedSet = new Set();
+        const flippedSet = new Set();
 
         winningCoords.forEach(key => {
           const [c, r] = key.split(',').map(Number);
@@ -799,6 +861,7 @@
           if (cell.type === 'normal' && cell.golden) {
             const isBig = Math.random() < 0.22;
             state.grid[c][r] = { id: isBig ? 'BJ' : 'LJ', golden: false, type: isBig ? 'BJ' : 'LJ' };
+            flippedSet.add(key);
             if (el) {
               el.innerHTML = `<img src="${ASSETS.cardFlipFx}" alt="Golden Flip" class="card-img" />`;
               el.classList.remove('anim-win');
@@ -818,18 +881,34 @@
 
         await sleep(270);
 
-        // Gravity collapse + refill for removed tiles
+        // Gravity collapse + refill with exact per-tile drop distances
+        const dropMeta = Array.from({ length: COLS }, () => new Array(ROWS).fill(null));
+        let maxDrop = 0;
         for (let c = 0; c < COLS; c++) {
           const surviving = [];
           for (let r = ROWS - 1; r >= 0; r--) {
-            if (!removedSet.has(`${c},${r}`)) {
-              surviving.unshift(state.grid[c][r]);
+            const key = `${c},${r}`;
+            if (!removedSet.has(key)) {
+              surviving.unshift({
+                cell: state.grid[c][r],
+                oldRow: r,
+                flipped: flippedSet.has(key)
+              });
             }
           }
-          while (surviving.length < ROWS) {
-            surviving.unshift(randomCell(c));
+          const removedCount = ROWS - surviving.length;
+          const nextCol = [];
+          for (let i = 0; i < removedCount; i++) {
+            nextCol.push({ cell: randomCell(c), dropRows: removedCount, flipped: false });
           }
-          state.grid[c] = surviving;
+          surviving.forEach((item, idx) => {
+            const newRow = removedCount + idx;
+            const dropRows = newRow - item.oldRow;
+            nextCol.push({ cell: item.cell, dropRows, flipped: item.flipped });
+          });
+          nextCol.forEach(m => { if (m.dropRows > maxDrop) maxDrop = m.dropRows; });
+          state.grid[c] = nextCol.map(m => m.cell);
+          dropMeta[c] = nextCol;
         }
 
         // Apply Big Joker wild cloning with lightning arcs!
@@ -844,6 +923,7 @@
             const rr = Math.floor(Math.random() * ROWS);
             if (state.grid[rc][rr].type === 'normal') {
               state.grid[rc][rr] = { id: 'LJ', golden: false, type: 'LJ' };
+              dropMeta[rc][rr].flipped = true;
               clonedTargets.push([rc, rr]);
               placed++;
             }
@@ -855,7 +935,7 @@
 
         state.comboIndex++;
         renderMultiplierRail();
-        renderGrid('anim-drop');
+        renderGrid(dropMeta);
 
         if (clonedTargets.length > 0) {
           const srcEl = getTileEl(bigJokerTriggers[0][0], bigJokerTriggers[0][1]) || frameEl;
@@ -870,7 +950,7 @@
           });
         }
 
-        await sleep(340);
+        await sleep(270 + maxDrop * 45);
       }
 
       frameEl.classList.remove('combo-hot');
@@ -947,6 +1027,7 @@
     function toggleTurbo() {
       sfx.click();
       state.turbo = !state.turbo;
+      document.getElementById('reelFrame').classList.toggle('turbo-mode', state.turbo);
       const btn = document.getElementById('turboBtn');
       btn.classList.toggle('border-amber-400', state.turbo);
       btn.classList.toggle('text-amber-300', state.turbo);
