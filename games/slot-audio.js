@@ -8,10 +8,23 @@ class SlotAudio {
     this.music.loop = true;
     this.music.volume = 0.28;
     this.samples = {};
+    this.channels = new Map();
+    this.tracks = { base: this.music };
+    if (theme === 'bounty') {
+      const free = new Audio(this.base + '-free.mp3');
+      free.loop = true;
+      free.volume = this.music.volume;
+      this.tracks.free = free;
+    }
     const Context = window.AudioContext || window.webkitAudioContext;
     if (Context && location.protocol !== 'file:') {
       this.ctx = new Context();
-      for (const cue of ['spin','stop','scatter','anticipation','pop','forge','shatter','drop','win','big','click','lose']) {
+      const cues = ['spin','stop','scatter','anticipation','pop','forge','shatter','drop','win','big','click','lose'];
+      if (theme === 'bounty') {
+        cues.push('free-spin','free-stop','free-scatter','third','retrigger','intro','start','collect',
+          'total','cascade','free-pop','slam','tumble','mega','super','finale');
+      }
+      for (const cue of cues) {
         fetch(this.base + '-' + cue + '.wav')
           .then(response => response.arrayBuffer())
           .then(bytes => this.ctx.decodeAudioData(bytes))
@@ -33,6 +46,23 @@ class SlotAudio {
     window.addEventListener('pageshow', () => { if (this.started) this.resume(); });
   }
 
+  setTrack(name) {
+    if (this.music === this.tracks[name]) return;
+    this.music.pause();
+    this.music = this.tracks[name];
+    this.music.currentTime = 0;
+    if (this.started) this.resume();
+  }
+
+  stopChannel(channel) {
+    const voice = this.channels.get(channel);
+    if (!voice) return;
+    if (voice.stop) voice.stop();
+    else voice.pause();
+    this.active.delete(voice);
+    this.channels.delete(channel);
+  }
+
   resume() {
     if (this.muted || document.hidden) return;
     if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
@@ -46,6 +76,7 @@ class SlotAudio {
       else voice.pause();
     }
     this.active.clear();
+    this.channels.clear();
   }
 
   toggleMute() {
@@ -56,10 +87,11 @@ class SlotAudio {
     return this.muted;
   }
 
-  play(cue, step = 0) {
+  play(cue, step = 0, channel = null) {
+    if (channel) this.stopChannel(channel);
     if (this.muted || document.hidden) return;
     const rate = 2 ** (Math.min(step, 7) / 12);
-    const volume = ['stop','click','drop','shatter'].includes(cue) ? 0.28 : 0.52;
+    const volume = ['stop','free-stop','click','drop','shatter'].includes(cue) ? 0.28 : 0.52;
     let voice;
     if (this.samples[cue]) {
       voice = this.ctx.createBufferSource();
@@ -74,10 +106,14 @@ class SlotAudio {
       voice.preservesPitch = false;
       voice.playbackRate = rate;
       voice.volume = volume;
-      voice.play().catch(() => this.active.delete(voice));
+      voice.play().catch(() => voice.onended());
     }
     this.active.add(voice);
-    voice.onended = () => this.active.delete(voice);
+    if (channel) this.channels.set(channel, voice);
+    voice.onended = () => {
+      this.active.delete(voice);
+      if (channel && this.channels.get(channel) === voice) this.channels.delete(channel);
+    };
   }
 
   win() { this.play('win'); } // Wallet demo refill
