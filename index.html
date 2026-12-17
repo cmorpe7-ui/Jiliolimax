@@ -265,7 +265,7 @@
       <div class="p-3 border-t border-borderline space-y-2">
         <div class="bg-obsidian/80 border border-emerald/30 rounded-xl p-2.5 sidebar-label">
           <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200">
-            <span>All 18 Games</span>
+            <span>All <span data-game-count></span> Games</span>
             <span class="flex items-center gap-1 text-emerald"><span class="w-1.5 h-1.5 rounded-full bg-emerald animate-live-dot"></span>Playable</span>
           </div>
           <p class="text-[10px] text-slate-400 mt-1">Every slot, Pinoy Live perya, progressive &amp; EVO table launches live with PHP wallet sync.</p>
@@ -483,7 +483,7 @@
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
               <p class="text-xs text-slate-300 leading-relaxed">Wager on Color Game, Pula Puti, or Drop Ball to earn leaderboard points. Instant cash payouts every Sunday 23:59 PHT.</p>
-              <button onclick="openGameModal('color-game', 'real')" class="w-full py-2.5 rounded-xl bg-cardhover hover:bg-borderline border border-gold/40 text-gold font-extrabold text-xs transition">View API Shell</button>
+              <button onclick="openGameModal('color-game', 'real')" class="w-full py-2.5 rounded-xl bg-cardhover hover:bg-borderline border border-gold/40 text-gold font-extrabold text-xs transition">Play Color Game</button>
             </div>
           </div>
 
@@ -577,7 +577,7 @@
             <button onclick="showToast('Privacy Policy placeholder opened.')" class="hover:text-slate-300">Privacy Policy</button>
             <button onclick="toggleSupportDrawer()" class="hover:text-slate-300">Contact Support</button>
           </div>
-          <div>© 2026 ROYALPLUS PH Prototype. All 18 playable games live in <code>./games/</code>.</div>
+          <div>© 2026 ROYALPLUS PH Prototype. <span data-game-count></span> playable games.</div>
         </div>
       </footer>
     </main>
@@ -656,7 +656,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: WIRED GAME LAUNCH MODAL (IFRAME + API PAYLOAD SHELL)         -->
+  <!-- MODAL 1: GAME LAUNCH MODAL         -->
   <!-- ===================================================================== -->
   <div id="gameLaunchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slatebase border border-borderline rounded-2xl w-full max-w-6xl h-[90vh] sm:h-[86vh] overflow-hidden shadow-2xl flex flex-col">
@@ -670,18 +670,6 @@
             <h3 id="gmTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">Super Ace Deluxe</h3>
             <p id="gmProvider" class="text-[11px] text-slate-400 truncate">Provider: JILI</p>
           </div>
-        </div>
-
-        <!-- Center: Game View / API Payload Tab Toggle (Visible for playable games) -->
-        <div id="gmViewTabs" class="hidden flex items-center bg-obsidian border border-borderline rounded-xl p-1 gap-1 shrink-0">
-          <button id="gmTabGameBtn" onclick="switchGameModalView('game')"
-            class="px-2 sm:px-3 py-1 rounded-lg text-xs font-bold bg-gold text-obsidian transition">
-            <i class="fa-solid fa-gamepad sm:mr-1"></i><span class="hidden sm:inline">Game View</span>
-          </button>
-          <button id="gmTabApiBtn" onclick="switchGameModalView('api')"
-            class="px-2 sm:px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-            <i class="fa-solid fa-code sm:mr-1"></i><span class="hidden sm:inline">API Payload</span>
-          </button>
         </div>
 
         <!-- Right: Wallet Balance, Reload, Fullscreen, Close -->
@@ -711,8 +699,8 @@
       <!-- Modal Body -->
       <div class="relative flex-1 min-h-0 bg-obsidian flex flex-col">
 
-        <!-- VIEW A: EMBEDDED PLAYABLE GAME IFRAME CONTAINER -->
-        <div id="gmIframeContainer" class="hidden relative flex-1 w-full h-full bg-black">
+        <!-- Embedded game -->
+        <div id="gmIframeContainer" class="relative flex-1 w-full h-full bg-black">
           <!-- Loading Spinner Overlay -->
           <div id="gmLoadingOverlay" class="absolute inset-0 z-10 bg-obsidian flex flex-col items-center justify-center gap-3">
             <div class="w-11 h-11 rounded-full border-4 border-gold/25 border-t-gold animate-spin"></div>
@@ -721,56 +709,6 @@
 
           <iframe id="playable-game-frame" src="" title="Playable Casino Game"
             class="w-full h-full border-0" allow="autoplay; fullscreen"></iframe>
-        </div>
-
-        <!-- VIEW B: API INTEGRATION SHELL (Payload Preview + Wallet Simulator) -->
-        <div id="gmApiShellContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
-          <div class="w-full max-w-3xl rounded-2xl border-2 border-dashed border-borderline bg-gradient-to-br from-slatebase via-obsidian to-[#141c2b] p-4 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald animate-live-dot"></span>
-                <span class="text-xs font-mono font-bold text-slate-300">IFRAME / GAME PROVIDER API MOUNT POINT</span>
-              </div>
-              <span id="gmSessionToken" class="text-[11px] font-mono text-slate-400 bg-obsidian/80 px-2.5 py-1 rounded-lg border border-borderline">
-                sess_live_99482a1f
-              </span>
-            </div>
-
-            <div class="bg-obsidian/95 border border-borderline rounded-xl p-4 shadow-xl">
-              <div class="flex items-center justify-between mb-2 pb-2 border-b border-borderline/70">
-                <span class="text-[11px] font-mono font-bold text-gold uppercase">POST /api/v1/games/launch — Payload Preview</span>
-                <button onclick="copyLaunchPayload()" class="text-[11px] font-semibold text-slate-300 hover:text-gold flex items-center gap-1 transition">
-                  <i class="fa-regular fa-copy"></i> Copy JSON
-                </button>
-              </div>
-              <pre id="gmPayloadJson" class="font-mono text-[11px] sm:text-xs text-emerald-300 overflow-x-auto leading-relaxed"></pre>
-            </div>
-
-            <!-- Developer Wallet Simulation & Quick Launch Playable Demo -->
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-              <button onclick="simulateGameTransaction(-100)"
-                class="px-3.5 py-2 rounded-xl bg-crimson/15 hover:bg-crimson/25 border border-crimson/40 text-crimson font-bold text-xs transition">
-                <i class="fa-solid fa-minus mr-1"></i> -₱100 Bet
-              </button>
-              <button onclick="simulateGameTransaction(500)"
-                class="px-3.5 py-2 rounded-xl bg-emerald/15 hover:bg-emerald/25 border border-emerald/40 text-emerald font-bold text-xs transition">
-                <i class="fa-solid fa-plus mr-1"></i> +₱500 Win
-              </button>
-              <button id="gmSwitchToSuperAceBtn" onclick="openGameModal('super-ace-deluxe', 'real')"
-                class="px-4 py-2 rounded-xl gold-gradient-bg text-obsidian font-extrabold text-xs shadow-lg shadow-gold/20 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-play"></i> Launch Playable Super Ace Deluxe Demo
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Discreet Footer Bar (Visible when serving embedded playable game) -->
-        <div id="gmIframeFooter" class="hidden bg-card/95 border-t border-borderline px-4 py-1.5 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <span>
-            <i class="fa-solid fa-circle-info text-gold mr-1"></i>
-            Serving <code id="gmServedUrl" class="text-emerald font-mono">./games/super-ace-deluxe.html</code> • Live two-way PHP wallet bridge active.
-          </span>
-          <span class="text-[10px] font-mono text-emerald">postMessage Sync Live</span>
         </div>
       </div>
     </div>
@@ -967,6 +905,11 @@
       { id: 'speed-baccarat',     title: 'Speed Baccarat',     provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/speed-baccarat.html',     isLive: true, players: 1940, badge: 'HOT',  rtp: '98.9%', art: 'baccarat' },
       { id: 'blackjack-vip',      title: 'Blackjack VIP',      provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/blackjack-vip.html',      isLive: true, players: 520,  badge: 'VIP',  rtp: '99.3%', art: 'blackjack' }
     ];
+
+    const playableCount = GAMES.filter(game => game.playableUrl).length;
+    document.querySelectorAll('[data-game-count]').forEach(el => {
+      el.textContent = playableCount;
+    });
 
     /* =======================================================================
        4. CUSTOM SVG / CSS GAME ARTWORK
@@ -1363,10 +1306,6 @@
       document.getElementById('headerBalanceText').textContent = formatted;
       document.getElementById('cashierBalanceDisplay').textContent = formatted;
       document.getElementById('gmBalance').textContent = formatted;
-      if (appState.currentGameLaunch) {
-        appState.currentGameLaunch.playerBalance = appState.balance;
-        document.getElementById('gmPayloadJson').textContent = JSON.stringify(appState.currentGameLaunch, null, 2);
-      }
     }
 
     window.addEventListener('storage', (event) => {
@@ -1408,7 +1347,7 @@
     });
 
     /* =======================================================================
-       7. WIRED GAME LAUNCH MODAL (PLAYABLE IFRAME + API PAYLOAD SHELL)
+       7. GAME LAUNCH MODAL
     ======================================================================= */
     function buildEmbedUrl(baseUrl, mode) {
       const sep = baseUrl.includes('?') ? '&' : '?';
@@ -1418,29 +1357,16 @@
 
     function openGameModal(gameId, mode = 'real') {
       const game = GAMES.find(g => g.id === gameId);
-      if (!game) return;
-
+      if (!game?.playableUrl) {
+        showToast('This game is currently unavailable.', 'error');
+        return;
+      }
       appState.currentGame = game;
-      const isPlayable = Boolean(game.playableUrl);
-      const sessionToken = 'sess_' + mode + '_' + Math.random().toString(36).substring(2, 10);
-
-      appState.currentGameLaunch = {
-        provider: game.provider,
-        gameCode: game.id.toUpperCase().replace(/-/g, '_'),
-        gameTitle: game.title,
-        currency: 'PHP',
-        mode: mode === 'real' ? 'PLAY' : 'DEMO',
-        sessionToken: sessionToken,
-        playerBalance: Number(appState.balance.toFixed(2)),
-        embedUrl: game.playableUrl || null,
-        lobbyReturnUrl: window.location.href
-      };
+      appState.currentGameLaunch = { mode: mode === 'real' ? 'PLAY' : 'DEMO' };
 
       // Update Modal Header
       document.getElementById('gmTitle').textContent = game.title;
       document.getElementById('gmProvider').textContent = `Provider: ${game.provider} • RTP ${game.rtp}`;
-      document.getElementById('gmSessionToken').textContent = sessionToken;
-      document.getElementById('gmPayloadJson').textContent = JSON.stringify(appState.currentGameLaunch, null, 2);
 
       const badge = document.getElementById('gmModeBadge');
       badge.textContent = mode === 'real' ? 'PLAY' : 'DEMO';
@@ -1448,33 +1374,17 @@
         ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald/20 text-emerald border border-emerald/40 shrink-0'
         : 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-gold/20 text-gold border border-gold/40 shrink-0';
 
-      // Toggle Playable Iframe Controls vs API-Only Controls
-      document.getElementById('gmViewTabs').classList.toggle('hidden', !isPlayable);
-      document.getElementById('gmReloadBtn').classList.toggle('hidden', !isPlayable);
-      document.getElementById('gmFullscreenBtn').classList.toggle('hidden', !isPlayable);
-      document.getElementById('gmIframeFooter').classList.toggle('hidden', !isPlayable);
-      document.getElementById('gmSwitchToSuperAceBtn').classList.toggle('hidden', isPlayable);
-
       const iframe = document.getElementById('playable-game-frame');
       const loader = document.getElementById('gmLoadingOverlay');
       const loadText = document.getElementById('gmLoadingText');
-      const servedUrlEl = document.getElementById('gmServedUrl');
-
-      if (isPlayable) {
-        loader.classList.remove('hidden');
-        if (loadText) loadText.textContent = `Loading ${game.title}...`;
-        if (servedUrlEl) servedUrlEl.textContent = game.playableUrl;
-        iframe.title = game.title;
-        iframe.onload = () => {
-          loader.classList.add('hidden');
-          pushWalletToIframe('ROYALPLUS_INIT');
-        };
-        iframe.src = buildEmbedUrl(game.playableUrl, mode);
-        switchGameModalView('game');
-      } else {
-        iframe.src = '';
-        switchGameModalView('api');
-      }
+      loader.classList.remove('hidden');
+      if (loadText) loadText.textContent = `Loading ${game.title}...`;
+      iframe.title = game.title;
+      iframe.onload = () => {
+        loader.classList.add('hidden');
+        pushWalletToIframe('ROYALPLUS_INIT');
+      };
+      iframe.src = buildEmbedUrl(game.playableUrl, mode);
 
       updateBalanceUI();
       const modal = document.getElementById('gameLaunchModal');
@@ -1485,24 +1395,6 @@
         void card.offsetWidth;
         card.classList.add('modal-spring');
       }
-    }
-
-    function switchGameModalView(view) {
-      const iframeContainer = document.getElementById('gmIframeContainer');
-      const apiContainer = document.getElementById('gmApiShellContainer');
-      const tabGameBtn = document.getElementById('gmTabGameBtn');
-      const tabApiBtn = document.getElementById('gmTabApiBtn');
-
-      const showGame = view === 'game';
-      iframeContainer.classList.toggle('hidden', !showGame);
-      apiContainer.classList.toggle('hidden', showGame);
-
-      tabGameBtn.className = showGame
-        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-gold text-obsidian transition'
-        : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-      tabApiBtn.className = !showGame
-        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-gold text-obsidian transition'
-        : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
     }
 
     function reloadPlayableGame() {
@@ -1532,37 +1424,6 @@
       document.getElementById('playable-game-frame').src = '';
     }
 
-    function simulateGameTransaction(delta) {
-      if (appState.balance + delta < 0) {
-        showToast('Insufficient PHP balance. Click Deposit!', 'error');
-        return;
-      }
-      appState.balance += delta;
-      updateBalanceUI();
-      pushWalletToIframe('ROYALPLUS_WALLET_UPDATE');
-      showToast(delta > 0 ? `Simulated Win: +${formatPHP(delta)} 🎉` : `Simulated Bet: ${formatPHP(delta)}`);
-    }
-
-    function copyLaunchPayload() {
-      const text = document.getElementById('gmPayloadJson').textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast('API Launch JSON copied to clipboard!'))
-          .catch(() => showToast('Unable to copy JSON', 'error'));
-        return;
-      }
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('API Launch JSON copied to clipboard!');
-      } catch (e) {
-        showToast('Unable to copy JSON', 'error');
-      }
-      document.body.removeChild(textarea);
-    }
 
     /* =======================================================================
        8. CASHIER, AUTH & SUPPORT DRAWER
@@ -1675,7 +1536,7 @@
       const safeTopic = escapeHTML(topic);
       box.innerHTML += `<div class="bg-gold/15 border border-gold/30 rounded-xl rounded-tr-none p-2.5 text-gold-light ml-6">${safeTopic}</div>`;
       setTimeout(() => {
-        box.innerHTML += `<div class="bg-card border border-borderline rounded-xl rounded-tl-none p-2.5 text-slate-200 mr-4">Thanks for asking about <strong>${safeTopic}</strong>. All 18 games are now playable directly inside the lobby with live PHP wallet sync!</div>`;
+        box.innerHTML += `<div class="bg-card border border-borderline rounded-xl rounded-tl-none p-2.5 text-slate-200 mr-4">Thanks for asking about <strong>${safeTopic}</strong>. You can play all ${playableCount} games directly in the lobby.</div>`;
         box.scrollTop = box.scrollHeight;
       }, 350);
       box.scrollTop = box.scrollHeight;

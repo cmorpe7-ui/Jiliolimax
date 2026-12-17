@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rye&display=swap" rel="stylesheet" />
   <script src="./royalplus-sdk.js"></script>
-  <script src="./slot-audio.js"></script>
   <style>
     :root {
       --bg-night: #120b07;
@@ -1760,12 +1759,57 @@
       /* =========================================================
        * 4. WEB AUDIO API SYNTHESIZER
        * ========================================================= */
-      const Sound = new SlotAudio('bounty');
-      if (bridge) bridge.sfx = Sound;
-      if (Sound.muted) {
-        document.getElementById('btn-mute').textContent = '🔇';
-        document.getElementById('menu-sound-toggle').textContent = 'OFF';
-      }
+      const Sound = {
+        ctx: null,
+        muted: false,
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        },
+        tone(freq, dur = 0.08, type = 'triangle', vol = 0.09, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+        playSpinStart() { this.tone(180, 0.06, 'sawtooth', 0.06); this.tone(260, 0.05, 'triangle', 0.05, 0.04); },
+        playReelStop(col) { this.tone(95 + col * 14, 0.09, 'square', 0.05); },
+        playScatter(count) {
+          const base = 480 + count * 140;
+          this.tone(base, 0.25, 'sine', 0.12);
+          this.tone(base * 1.5, 0.3, 'triangle', 0.08, 0.05);
+        },
+        playSuspense() {
+          this.tone(140, 0.45, 'sawtooth', 0.04);
+          this.tone(148, 0.45, 'sine', 0.05);
+        },
+        playWin(multIdx) {
+          const notes = [330, 392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+          const n = notes[Math.min(multIdx, notes.length - 1)];
+          this.tone(n, 0.18, 'triangle', 0.1);
+          this.tone(n * 1.25, 0.22, 'sine', 0.08, 0.06);
+        },
+        playGoldForge() {
+          this.tone(880, 0.22, 'sine', 0.11);
+          this.tone(1320, 0.28, 'triangle', 0.08, 0.04);
+        },
+        playBigWin() {
+          [261.6, 329.6, 392, 523.2, 659.2].forEach((f, i) => {
+            this.tone(f, 0.38, 'sawtooth', 0.07, i * 0.08);
+          });
+        }
+      };
 
       /* =========================================================
        * 5. PARTICLE FX CANVAS
@@ -2270,7 +2314,7 @@
           amtEl.textContent = fmtPeso(0);
           overlay.classList.add('open');
           triggerCabinetShake(true);
-          Sound.play(ratio >= 60 ? 'super' : ratio >= 35 ? 'mega' : 'big', 0, 'banner');
+          Sound.playBigWin();
           spawnCoinFountain(ratio >= 60 ? 75 : (ratio >= 35 ? 55 : 38));
           spawnRing(fxW / 2, fxH * 0.48, 180, '#ffd85e');
 
@@ -2290,7 +2334,6 @@
               celebTimer = requestAnimationFrame(tickCount);
             } else {
               amtEl.textContent = fmtPeso(amount);
-              if (ratio >= 60) Sound.play('finale', 0, 'banner');
             }
           }
           celebTimer = requestAnimationFrame(tickCount);
@@ -2300,7 +2343,6 @@
       function closeCelebration() {
         if (!celebResolver) return;
         cancelAnimationFrame(celebTimer);
-        Sound.play('collect', 0, 'banner');
         document.getElementById('celebration-overlay').classList.remove('open');
         const r = celebResolver;
         celebResolver = null;
@@ -2312,12 +2354,12 @@
        * ========================================================= */
       async function runSpin(isBuyFeature = false) {
         if (state.spinning) return;
+        Sound.unlock();
 
         const bet = getBet();
         if (!state.inFreeSpins && !isBuyFeature) {
           const debited = bridge ? bridge.debit(bet) : (state.balance >= bet && ((state.balance -= bet), true));
           if (!debited) {
-            Sound.play('lose');
             document.getElementById('status-msg').textContent = 'INSUFFICIENT WALLET BALANCE';
             state.autoLeft = 0;
             updateHUD();
@@ -2336,7 +2378,7 @@
         updateHUD();
         document.getElementById('btn-spin').classList.add('spinning');
         document.getElementById('status-msg').textContent = state.inFreeSpins ? 'FREE SPIN...' : 'SPINNING...';
-        Sound.play(state.inFreeSpins ? 'free-spin' : 'spin', 0, 'reels');
+        Sound.playSpinStart();
         emit('spin', { bet, freeSpin: state.inFreeSpins, buyFeature: isBuyFeature });
 
         const nextGrid = generateInitialGrid(isBuyFeature);
@@ -2369,7 +2411,7 @@
           if (c >= 2 && scattersSeen >= 2 && !fast) {
             if (!anticipationActive) {
               anticipationActive = true;
-              Sound.play('anticipation', 0, 'tease');
+              Sound.playSuspense();
               document.getElementById('status-msg').textContent = '✨ SCATTER TEASE!';
             }
             if (colEl) colEl.classList.add('anticipating', 'teasing');
@@ -2390,14 +2432,13 @@
 
           const hasScatter = nextGrid[c].some((x) => x.id === 'scatter');
           const impactDelay = fast ? 115 : Math.round(215 + colH * 14);
-          setTimeout(() => Sound.play(state.inFreeSpins ? 'free-stop' : 'stop'), impactDelay);
+          setTimeout(() => Sound.playReelStop(c), impactDelay);
 
           if (hasScatter) {
             scattersSeen += nextGrid[c].filter((x) => x.id === 'scatter').length;
             const scCountNow = scattersSeen;
             setTimeout(() => {
-              if (scCountNow >= 3) Sound.stopChannel('tease');
-              Sound.play(scCountNow >= 3 ? 'third' : state.inFreeSpins ? 'free-scatter' : 'scatter', 0, 'scatter');
+              Sound.playScatter(scCountNow);
               triggerCabinetShake(false);
               if (colEl) {
                 colEl.querySelectorAll('.sym-cell.scatter-land').forEach((scEl) => burstElement(scEl, 14, true));
@@ -2406,7 +2447,6 @@
           }
         }
         await sleep(fast ? 190 : 370);
-        Sound.stopChannel('tease');
 
         // Cascade loop
         let cascadeSafety = 0;
@@ -2429,10 +2469,7 @@
           }
 
           const totalWays = wins.reduce((s, w) => s + w.ways, 0);
-          const winCue = state.inFreeSpins
-            ? (activeMult >= 32 ? 'slam' : 'free-pop')
-            : (activeMult >= 4 ? 'tumble' : activeMult === 2 ? 'cascade' : 'pop');
-          Sound.play(winCue, 0, 'cascade');
+          Sound.playWin(state.multIdx);
           showWinPill(`+${fmtPeso(cascadePay)} · x${activeMult} · ${totalWays} Ways`);
           document.getElementById('status-msg').textContent = `WIN x${activeMult}!`;
           renderBoard(winCoords);
@@ -2462,14 +2499,13 @@
           });
 
           if (transforming.size > 0) {
-            Sound.play('forge');
+            Sound.playGoldForge();
             triggerCabinetShake(false);
             transforming.forEach((key) => {
               const [c, r] = key.split(',').map(Number);
               state.grid[c][r] = { id: 'wild', gold: false };
             });
           }
-          if (shattering.size) Sound.play('shatter');
           renderBoard(null, transforming, shattering);
           document.querySelectorAll('.sym-cell.transforming').forEach((el) => burstElement(el, 16, true));
           document.querySelectorAll('.sym-cell.shattering').forEach((el) => burstElement(el, 10, false));
@@ -2511,7 +2547,6 @@
 
           if (state.multIdx < MULTIPLIERS.length - 1) state.multIdx++;
           renderMultipliers(true);
-          Sound.play('drop');
           renderBoard(null, null, null, dropMeta);
           await sleep(fast ? Math.round(145 + maxDrop * 24) : Math.round(255 + maxDrop * 46));
         }
@@ -2536,16 +2571,12 @@
           const ratio = state.spinWinTotal / bet;
           if (ratio >= 15) {
             await showCelebration(state.spinWinTotal, ratio);
-          } else {
-            Sound.win();
           }
         }
 
         // Check Scatters for Free Spins / Retrigger
         const scatters = countScatters(state.grid);
         if (scatters >= 3) {
-          Sound.stopChannel('scatter');
-          Sound.play(state.inFreeSpins ? 'retrigger' : 'intro', 0, 'banner');
           const awarded = 10 + Math.max(0, scatters - 3) * 2;
           if (!state.inFreeSpins) {
             state.inFreeSpins = true;
@@ -2571,7 +2602,6 @@
           if (state.freeSpinsLeft <= 0) {
             state.inFreeSpins = false;
             document.getElementById('fs-total-win').textContent = fmtPeso(state.freeSpinsWin);
-            Sound.play('total', 0, 'banner');
             document.getElementById('modal-fs-end').classList.add('open');
             emit('freespins_end', { totalWin: state.freeSpinsWin });
             state.spinning = false;
@@ -2599,14 +2629,12 @@
        * 12. EVENT LISTENERS & PARENT-SITE API
        * ========================================================= */
       function bindUI() {
-        document.addEventListener('click', event => {
-          if (event.target.closest('button:not(#btn-spin):not(#btn-mute):not(#menu-sound-toggle)')) Sound.play('click');
-        });
         document.getElementById('btn-spin').addEventListener('click', () => runSpin(false));
         document.getElementById('celebration-overlay').addEventListener('click', closeCelebration);
 
         document.getElementById('btn-mute').addEventListener('click', (e) => {
-          Sound.toggleMute();
+          Sound.unlock();
+          Sound.muted = !Sound.muted;
           e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊';
           document.getElementById('menu-sound-toggle').textContent = Sound.muted ? 'OFF' : 'ON';
         });
@@ -2705,12 +2733,10 @@
 
         // Free Spins Modals
         document.getElementById('btn-fs-start').addEventListener('click', () => {
-          Sound.play('start', 0, 'banner');
           document.getElementById('modal-fs-intro').classList.remove('open');
           runSpin(false);
         });
         document.getElementById('btn-fs-close').addEventListener('click', () => {
-          Sound.play('collect', 0, 'banner');
           document.getElementById('modal-fs-end').classList.remove('open');
           updateHUD();
         });
