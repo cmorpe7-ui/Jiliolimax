@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./royalplus-sdk.js"></script>
+  <script src="./slot-audio.js"></script>
   <style>
     :root {
       --obsidian: #080d14;
@@ -429,7 +430,8 @@
 
   <script>
     const bridge = RoyalSDK.createBridge({ gameId: 'super-ace-deluxe' });
-    const sfx = bridge.sfx;
+    const sfx = new SlotAudio('ace');
+    bridge.sfx = sfx;
     const fx = bridge.fx;
 
     const ROWS = 4;
@@ -703,7 +705,7 @@
       fx.flash('#fde047', 0.28);
       fx.coinFountain(42);
       fx.confetti(55);
-      sfx.bigWin();
+      sfx.play('big');
       if (isCurrency) {
         fx.countUp(amtEl, 0, amount, 1050, RoyalSDK.formatPHP);
       } else {
@@ -725,7 +727,7 @@
         const bonusCost = bet * 32;
         if (!bridge.debit(bonusCost)) {
           document.getElementById('cascadeInfo').textContent = `Need ${RoyalSDK.formatPHP(bonusCost)} to Buy Free Spins!`;
-          sfx.lose();
+          sfx.play('lose');
           return;
         }
       } else if (!isFree) {
@@ -733,7 +735,7 @@
           state.autoSpin = false;
           updateAutoUI();
           document.getElementById('cascadeInfo').textContent = 'Insufficient PHP balance! Deposit or Refill Demo.';
-          sfx.lose();
+          sfx.play('lose');
           return;
         }
       } else {
@@ -751,7 +753,7 @@
       if (!isFree) document.getElementById('winDisplay').textContent = RoyalSDK.formatPHP(0);
       renderMultiplierRail();
 
-      sfx.spin();
+      sfx.play('spin');
       document.getElementById('cascadeInfo').textContent = isFree ? 'Free Spin Rolling...' : 'Spinning 1,024 Ways...';
 
       // Drop existing cards cleanly downward out of the reel frame
@@ -778,7 +780,7 @@
             anticipationTriggered = true;
             frameEl.classList.add('anticipation-glow');
             document.getElementById('cascadeInfo').textContent = '✨ SCATTER TEASE! 1 more Scatter for FREE GAMES!';
-            sfx.anticipation();
+            sfx.play('anticipation');
           }
           for (let r = 0; r < ROWS; r++) {
             const el = getTileEl(c, r);
@@ -806,15 +808,16 @@
             const newEl = wrapper.firstElementChild;
             oldEl.replaceWith(newEl);
             if (cell.type === 'SC') {
-              scattersSeen++;
+              const scatterIndex = scattersSeen++;
               setTimeout(() => {
+                sfx.play('scatter', scatterIndex);
                 fx.burstEl(newEl, '#fde047', 16);
                 fx.floatEl(newEl, 'SCATTER!', '#fef08a', 16);
               }, impactMs + (state.turbo ? Math.round(delay * 0.5) : delay));
             }
           }
         }
-        setTimeout(() => sfx.reelStop(c), impactMs);
+        setTimeout(() => sfx.play('stop', c), impactMs);
       }
       frameEl.classList.remove('anticipation-glow');
       await sleep(350);
@@ -838,7 +841,7 @@
           const el = getTileEl(c, r);
           if (el) el.classList.add('anim-win');
         });
-        sfx.pop(state.comboIndex + 1);
+        sfx.play('pop', state.comboIndex);
         fx.countUp(document.getElementById('winDisplay'), prevWinShown, spinWin, 420);
         fx.bump(document.getElementById('winDisplay'));
         fx.floatEl(frameEl, `+${RoyalSDK.formatPHP(cascadeWin)}${activeMult > 1 ? ` (x${activeMult})` : ''}`, activeMult >= 5 ? '#fef08a' : '#34d399', activeMult >= 3 ? 26 : 20);
@@ -879,6 +882,8 @@
           }
         });
 
+        if (flippedSet.size) sfx.play('forge');
+        if (removedSet.size) sfx.play('shatter');
         await sleep(270);
 
         // Gravity collapse + refill with exact per-tile drop distances
@@ -928,13 +933,14 @@
               placed++;
             }
           }
-          sfx.lightning();
+          sfx.play('forge', 5);
           fx.shake(frameEl, true);
           document.getElementById('cascadeInfo').textContent = `⚡ BIG JOKER ACTIVATED! Cloned ${placed} Wilds!`;
         }
 
         state.comboIndex++;
         renderMultiplierRail();
+        sfx.play('drop');
         renderGrid(dropMeta);
 
         if (clonedTargets.length > 0) {
@@ -1007,25 +1013,25 @@
     }
 
     function handleSpinClick() {
-      sfx.click();
+      sfx.play('click');
       runSpin();
     }
 
     function openBuyBonus() {
       if (state.spinning || state.freeSpins > 0) return;
-      sfx.click();
+      sfx.play('click');
       runSpin({ buyBonus: true });
     }
 
     function adjustBet(dir) {
       if (state.spinning || state.freeSpins > 0) return;
-      sfx.click();
+      sfx.play('click');
       state.betIdx = Math.max(0, Math.min(BETS.length - 1, state.betIdx + dir));
       document.getElementById('betDisplay').textContent = RoyalSDK.formatPHP(BETS[state.betIdx]);
     }
 
     function toggleTurbo() {
-      sfx.click();
+      sfx.play('click');
       state.turbo = !state.turbo;
       document.getElementById('reelFrame').classList.toggle('turbo-mode', state.turbo);
       const btn = document.getElementById('turboBtn');
@@ -1043,14 +1049,14 @@
     }
 
     function toggleAutoSpin() {
-      sfx.click();
+      sfx.play('click');
       state.autoSpin = !state.autoSpin;
       updateAutoUI();
       if (state.autoSpin && !state.spinning) runSpin();
     }
 
     function togglePaytable() {
-      sfx.click();
+      sfx.play('click');
       document.getElementById('paytableModal').classList.toggle('hidden');
     }
 
