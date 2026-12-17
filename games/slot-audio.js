@@ -5,7 +5,9 @@ class SlotAudio {
     this.muted = localStorage.getItem('royalplus_muted') === '1';
     this.active = new Set();
     this.samples = {};
-    this.channels = new Map();
+    // The extracted Bounty clips already include multiple layers.
+    this.exclusive = theme === 'bounty';
+    this.current = null;
     const Context = window.AudioContext || window.webkitAudioContext;
     if (Context && location.protocol !== 'file:') {
       this.ctx = new Context();
@@ -36,13 +38,20 @@ class SlotAudio {
     window.addEventListener('pageshow', () => { if (this.started) this.resume(); });
   }
 
-  stopChannel(channel) {
-    const voice = this.channels.get(channel);
-    if (!voice) return;
-    if (voice.stop) voice.stop();
-    else voice.pause();
-    this.active.delete(voice);
-    this.channels.delete(channel);
+  stopCue(cue) {
+    if (!this.current || (cue && this.current.cue !== cue)) return;
+    const { voice, gain } = this.current;
+    this.current = null;
+    if (gain) {
+      // Soften cuts between recorded effects to avoid clicks.
+      const now = this.ctx.currentTime;
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.012);
+      voice.stop(now + 0.012);
+    } else {
+      voice.pause();
+      this.active.delete(voice);
+    }
   }
 
   resume() {
@@ -56,7 +65,7 @@ class SlotAudio {
       else voice.pause();
     }
     this.active.clear();
-    this.channels.clear();
+    this.current = null;
   }
 
   toggleMute() {
@@ -67,17 +76,21 @@ class SlotAudio {
     return this.muted;
   }
 
-  play(cue, step = 0, channel = null) {
-    if (channel) this.stopChannel(channel);
+  play(cue, step = 0) {
     if (this.muted || document.hidden) return;
+    if (this.current) {
+      // Incidental sounds must never interrupt a scatter, win or bonus.
+      if (['click','stop','free-stop','anticipation'].includes(cue)) return;
+      this.stopCue();
+    }
     const rate = 2 ** (Math.min(step, 7) / 12);
     const volume = ['stop','free-stop','click','drop','shatter'].includes(cue) ? 0.28 : 0.52;
-    let voice;
+    let voice, gain;
     if (this.samples[cue]) {
       voice = this.ctx.createBufferSource();
       voice.buffer = this.samples[cue];
       voice.playbackRate.value = rate;
-      const gain = this.ctx.createGain();
+      gain = this.ctx.createGain();
       gain.gain.value = volume;
       voice.connect(gain).connect(this.ctx.destination);
       voice.start();
@@ -89,10 +102,10 @@ class SlotAudio {
       voice.play().catch(() => voice.onended());
     }
     this.active.add(voice);
-    if (channel) this.channels.set(channel, voice);
+    if (this.exclusive) this.current = { cue, voice, gain };
     voice.onended = () => {
       this.active.delete(voice);
-      if (channel && this.channels.get(channel) === voice) this.channels.delete(channel);
+      if (this.current?.voice === voice) this.current = null;
     };
   }
 
