@@ -1,21 +1,11 @@
-/* Shared by the two themed slot pages. Each page owns one music loop. */
+/* Shared sound effects for both slot pages. */
 class SlotAudio {
   constructor(theme) {
     this.base = './assets/audio/' + theme;
     this.muted = localStorage.getItem('royalplus_muted') === '1';
     this.active = new Set();
-    this.music = new Audio(this.base + '.mp3');
-    this.music.loop = true;
-    this.music.volume = 0.28;
     this.samples = {};
     this.channels = new Map();
-    this.tracks = { base: this.music };
-    if (theme === 'bounty') {
-      const free = new Audio(this.base + '-free.mp3');
-      free.loop = true;
-      free.volume = this.music.volume;
-      this.tracks.free = free;
-    }
     const Context = window.AudioContext || window.webkitAudioContext;
     if (Context && location.protocol !== 'file:') {
       this.ctx = new Context();
@@ -46,14 +36,6 @@ class SlotAudio {
     window.addEventListener('pageshow', () => { if (this.started) this.resume(); });
   }
 
-  setTrack(name) {
-    if (this.music === this.tracks[name]) return;
-    this.music.pause();
-    this.music = this.tracks[name];
-    this.music.currentTime = 0;
-    if (this.started) this.resume();
-  }
-
   stopChannel(channel) {
     const voice = this.channels.get(channel);
     if (!voice) return;
@@ -66,11 +48,9 @@ class SlotAudio {
   resume() {
     if (this.muted || document.hidden) return;
     if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
-    if (this.music.paused) this.music.play().catch(() => {});
   }
 
   pause() {
-    this.music.pause();
     for (const voice of this.active) {
       if (voice.stop) voice.stop();
       else voice.pause();

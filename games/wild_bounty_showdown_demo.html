@@ -1384,7 +1384,7 @@
           <p><strong>Doubling Multipliers:</strong> Base game starts at <strong>x1</strong> and doubles each cascade (up to <strong>x1024</strong>). Free Spins start at <strong>x8</strong> every spin!</p>
           <p><strong>Free Spins:</strong> 3 Scatters award <strong>10 Free Spins</strong> (+2 per extra Scatter). Retriggerable.</p>
           <div class="toggle-row">
-            <span>Music &amp; Effects</span>
+            <span>Sound Effects</span>
             <button class="tab-btn active" id="menu-sound-toggle">ON</button>
           </div>
           <div class="btn-row" id="reset-demo-row">
@@ -2336,7 +2336,6 @@
         updateHUD();
         document.getElementById('btn-spin').classList.add('spinning');
         document.getElementById('status-msg').textContent = state.inFreeSpins ? 'FREE SPIN...' : 'SPINNING...';
-        Sound.setTrack(state.inFreeSpins ? 'free' : 'base');
         Sound.play(state.inFreeSpins ? 'free-spin' : 'spin', 0, 'reels');
         emit('spin', { bet, freeSpin: state.inFreeSpins, buyFeature: isBuyFeature });
 
@@ -2711,7 +2710,6 @@
           runSpin(false);
         });
         document.getElementById('btn-fs-close').addEventListener('click', () => {
-          Sound.setTrack('base');
           Sound.play('collect', 0, 'banner');
           document.getElementById('modal-fs-end').classList.remove('open');
           updateHUD();
@@ -2819,7 +2817,6 @@
           state.lastWin = 0;
           state.autoLeft = 0;
           state.inFreeSpins = false;
-          Sound.setTrack('base');
           saveState();
           updateHUD();
           emit('balance_change', { balance: state.balance });
