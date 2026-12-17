@@ -1213,6 +1213,7 @@
       font-size: 11px;
     }
   </style>
+  <link rel="stylesheet" href="./bounty-board.css">
 </head>
 <body>
   <div class="ambient-backdrop" id="ambient-backdrop"></div>
@@ -1230,6 +1231,10 @@
       <button class="icon-btn-top" id="btn-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     </header>
 
+    <button class="dock-btn" id="btn-menu" aria-label="Game menu" title="Menu & Assets">
+        <span class="ico">☰</span><span>MENU</span>
+      </button>
+
     <!-- Free Spins Banner -->
     <div id="fs-banner">
       <span>FREE SPINS</span>
@@ -1245,6 +1250,7 @@
     <!-- 3-4-5-5-4-3 Reel Cabinet -->
     <div class="cabinet-outer">
       <div class="ways-plaque">3600 WAYS</div>
+      <div class="ways-plaque right" aria-hidden="true">3600 WAYS</div>
       <div class="rivet tl"></div><div class="rivet tr"></div>
       <div class="rivet bl"></div><div class="rivet br"></div>
       <div class="reels-stage" id="reels-stage"></div>
@@ -1253,7 +1259,7 @@
 
     <!-- Feature Buy & Status Line -->
     <div class="feature-bar">
-      <button id="btn-buy-feature">★ BUY BONUS</button>
+      <button id="btn-buy-feature">FEATURE BUY</button>
       <div class="feature-status" id="status-msg">GOOD LUCK, OUTLAW!</div>
     </div>
 
@@ -1275,7 +1281,7 @@
 
     <!-- Control Dock -->
     <nav class="control-dock">
-      <button class="dock-btn" id="btn-turbo" title="Turbo Spin">
+      <button class="dock-btn" id="btn-turbo" aria-label="Turbo spin" title="Turbo Spin">
         <span class="ico">⚡</span><span>TURBO</span>
       </button>
       <button class="bet-step-btn" id="btn-bet-minus" aria-label="Decrease Bet">−</button>
@@ -1283,12 +1289,10 @@
         <div class="spin-cylinder" id="spin-cylinder"></div>
       </button>
       <button class="bet-step-btn" id="btn-bet-plus" aria-label="Increase Bet">+</button>
-      <button class="dock-btn" id="btn-auto" title="Auto Spin">
+      <button class="dock-btn" id="btn-auto" aria-label="Auto spin" title="Auto Spin">
         <span class="ico" id="auto-ico">⟳</span><span id="auto-label">AUTO</span>
       </button>
-      <button class="dock-btn" id="btn-menu" title="Menu & Assets">
-        <span class="ico">☰</span><span>MENU</span>
-      </button>
+
     </nav>
 
     <!-- Big / Mega / Super Mega Win Celebration Overlay -->
@@ -2182,7 +2186,10 @@
       function renderMultipliers(bumpActive = false) {
         const track = document.getElementById('mult-track');
         track.innerHTML = '';
-        MULTIPLIERS.forEach((m, idx) => {
+        // Center the actual multiplier; wrap preview values around the wooden sign.
+        for (let offset = -2; offset <= 2; offset++) {
+          const idx = (state.multIdx + offset + MULTIPLIERS.length) % MULTIPLIERS.length;
+          const m = MULTIPLIERS[idx];
           const div = document.createElement('div');
           const tier = m <= 4 ? 'tier-wood' : (m <= 32 ? 'tier-gold' : 'tier-crimson');
           div.className = `mult-plaque ${tier}` + (idx === state.multIdx ? ' active' : '');
@@ -2195,14 +2202,11 @@
           } else {
             div.textContent = `x${m}`;
           }
+          if (m >= 100) div.classList.add('long');
+          if (offset === 0) div.setAttribute('aria-current','true');
           track.appendChild(div);
-        });
-        const activeEl = track.children[state.multIdx];
-        if (activeEl) {
-          const left = activeEl.offsetLeft - track.clientWidth / 2 + activeEl.clientWidth / 2;
-          track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-          if (bumpActive) burstElement(activeEl, 10, true);
         }
+        if (bumpActive) burstElement(track.children[2], 10, true);
       }
 
       function animateValue(el, from, to, duration = 360) {

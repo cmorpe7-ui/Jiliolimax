@@ -57,10 +57,10 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      osc.frequency.setValueAtTime(freq * (this.pitch || 1), now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo * (this.pitch || 1), now + duration);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(volume * (this.level || 1), now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -590,7 +590,8 @@
       const params = new URLSearchParams(global.location.search);
       const urlMode = (params.get('mode') || 'real').toLowerCase();
       const urlBal = parseFloat(params.get('balance'));
-      const storedBal = readStoredWalletBalance();
+      this.embedded = global.parent !== global;
+      const storedBal = this.embedded ? null : readStoredWalletBalance();
 
       this.gameId = options.gameId || params.get('game') || 'unknown-game';
       this.mode = urlMode === 'demo' ? 'demo' : 'real';
@@ -599,10 +600,28 @@
         : (storedBal !== null ? storedBal : 10000);
       this.listeners = new Set();
       this.sfx = new SoundEngine();
+      if (!['super-ace-deluxe','wild-bounty-showdown'].includes(this.gameId) && /^[a-z0-9-]+$/.test(this.gameId)) {
+        const header = document.querySelector('header > div:first-child > div:first-child');
+        if (header && !header.querySelector('h1')) {
+          const emblem = document.createElement('img');
+          emblem.src = './assets/covers/' + this.gameId + '.webp';
+          emblem.alt = '';
+          emblem.className = 'w-full h-full object-cover rounded-lg';
+          header.replaceChildren(emblem);
+        }
+        const seed = Array.from(this.gameId).reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+        this.sfx.pitch = 2 ** ((seed % 9 - 4) / 12);
+        this.sfx.level = 0.72;
+        if (localStorage.getItem('rp.motion') === 'reduce' || global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const style = document.createElement('style');
+          style.textContent = '* { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }';
+          document.head.append(style);
+        }
+      }
       this.fx = new RoyalFX();
 
       global.addEventListener('message', (event) => {
-        if (!event || !event.data || typeof event.data !== 'object') return;
+        if (!this.embedded || event.source !== global.parent || event.origin !== global.location.origin || !event.data || typeof event.data !== 'object') return;
         const data = event.data;
         if (data.type === 'ROYALPLUS_INIT' || data.type === 'ROYALPLUS_WALLET_UPDATE') {
           if (data.mode) {
@@ -611,7 +630,7 @@
           if (typeof data.balance === 'number' && Number.isFinite(data.balance)) {
             if (this.mode === 'real' || data.type === 'ROYALPLUS_INIT') {
               this.balance = Math.max(0, Number(data.balance.toFixed(2)));
-              if (this.mode === 'real') writeStoredWalletBalance(this.balance);
+
             }
           }
           this._emit();
@@ -619,7 +638,7 @@
       });
 
       global.addEventListener('storage', (event) => {
-        if (!event || event.key !== WALLET_STORAGE_KEY || this.mode !== 'real') return;
+        if (this.embedded || !event || event.key !== WALLET_STORAGE_KEY || this.mode !== 'real') return;
         const next = parseFloat(event.newValue);
         if (Number.isFinite(next) && next >= 0 && next !== this.balance) {
           this.balance = Number(next.toFixed(2));
@@ -632,7 +651,7 @@
           global.parent.postMessage({
             type: 'ROYALPLUS_GAME_READY',
             gameId: this.gameId
-          }, '*');
+          }, global.location.origin === 'null' ? '*' : global.location.origin);
         } catch (e) {}
       }
     }
@@ -656,14 +675,14 @@
       this._emit();
 
       if (this.mode === 'real') {
-        writeStoredWalletBalance(this.balance);
+        if (!this.embedded) writeStoredWalletBalance(this.balance);
         if (global.parent && global.parent !== global) {
           try {
             global.parent.postMessage({
               type: 'ROYALPLUS_BALANCE_SYNC',
               gameId: this.gameId,
               balance: this.balance
-            }, '*');
+            }, global.location.origin === 'null' ? '*' : global.location.origin);
           } catch (e) {}
         }
       }

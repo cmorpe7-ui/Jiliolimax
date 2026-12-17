@@ -1,0 +1,8 @@
+server.py
+tests/
+__pycache__/
+*.sqlite3*
+admin.txt
+*.log
+.env
+README.md

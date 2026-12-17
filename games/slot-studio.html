@@ -65,6 +65,15 @@
       100% { transform: scale(1); }
     }
     .anim-orb { animation: orb-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .slot-cell b + .symbol-label{display:none}
+    .reel-gem { height: min(65%,72px); aspect-ratio:1; flex:none; background-image:url(./assets/symbols.webp);background-size:700% 700%;mix-blend-mode:screen; }
+    @media(max-width:560px){
+      header { flex-wrap:wrap; }
+      header > div:last-child{width:100%;justify-content:space-between}
+      #gameTagline{max-width:72vw}
+    }
+    .win-hit .reel-gem { filter:brightness(1.25); transform:scale(1.06) }
+    .anim-drop {animation-delay:var(--stagger,0ms); animation-fill-mode:both;}
   </style>
 </head>
 <body>
@@ -157,6 +166,28 @@
     const params = new URLSearchParams(window.location.search);
     const gameId = params.get('game') || 'fortune-gems';
     const CFG = window.SLOT_CONFIGS[gameId] || window.SLOT_CONFIGS['fortune-gems'];
+    // Row-major atlas offsets for the illustrated symbols in each paytable.
+    const artwork = {
+      'fortune-gems':[0,4], 'fortune-tiger':[4,7], 'golden-empire':[11,6],
+      'boxing-king':[17,6], 'wild-bandito':[23,6], 'bao-zhu-zhao-fu':[29,5],
+      'jjbx-gold':[34,5], 'rising-rockets':[39,5], 'lion-link':[44,5]
+    };
+    function reelArt(symbol) {
+      const [offset,count] = artwork[CFG.id];
+      const index = CFG.symbols.indexOf(symbol);
+      if (index >= count) return `<b style="font:900 clamp(17px,5vh,40px) Georgia;color:${symbol.color}">${symbol.label}</b>`;
+      const n = index + offset;
+      return `<span class="reel-gem" style="background-position:${n%7*100/6}% ${Math.floor(n/7)*100/6}%"></span>`;
+    }
+    const featureRules = {
+      'golden-empire': 'Gold cards become wilds',
+      'boxing-king': 'Every second cascade adds a wild',
+      'wild-bandito': 'Winning wilds hold for one extra cascade',
+      'bao-zhu-zhao-fu': 'A new orb restores three tries',
+      'jjbx-gold': 'Double cash orbs on a full row',
+      'rising-rockets': 'Four starting tries, one extra per new orb',
+      'lion-link': 'Full columns award one extra bet'
+    };
     const bridge = RoyalSDK.createBridge({ gameId: CFG.id });
     const sfx = bridge.sfx;
     const fx = bridge.fx;
@@ -283,7 +314,7 @@
         bar.innerHTML = `
           <div class="bg-[#111827]/90 border border-[#243044] rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
             <span class="text-slate-300 font-semibold">${CFG.tagline}</span>
-            <span class="mono text-emerald-400 font-bold">RTP ${CFG.rtp}</span>
+            <span class="mono text-emerald-400 font-bold">DEMO</span>
           </div>`;
       }
     }
@@ -311,9 +342,9 @@
 
       const s = SYM_MAP[cell.id] || CFG.symbols[0];
       return `
-        <div data-c="${c}" data-r="${r}" class="slot-cell ${anim} ${cell.golden ? 'gold-frame' : ''} ${isWin ? 'win-hit' : ''}" style="background:${s.bg};">
-          <i class="fa-solid ${s.icon} text-2xl sm:text-3xl drop-shadow" style="color:${s.color}"></i>
-          <span class="text-[9px] sm:text-[10px] font-black tracking-wide uppercase mt-1 text-white/90">${s.label}</span>
+        <div data-c="${c}" data-r="${r}" class="slot-cell ${anim} ${cell.golden ? 'gold-frame' : ''} ${isWin ? 'win-hit' : ''}" style="background:${s.bg};--stagger:${c*16+r*9}ms">
+          ${reelArt(s)}
+          <span class="text-[9px] sm:text-[10px] font-black tracking-wide uppercase mt-1 text-white/90 symbol-label">${s.label}</span>
           ${cell.golden ? `<span class="absolute top-1 right-1 text-[8px] font-black px-1 rounded bg-amber-400 text-slate-950">GOLD</span>` : ''}
         </div>`;
     }
@@ -428,8 +459,9 @@
       const counter = document.getElementById('featureCounter');
       const stageEl = document.getElementById('reelContainer');
       counter.classList.remove('hidden');
-      let respins = 3;
-      document.getElementById('statusText').textContent = `🔥 HOLD & SPIN TRIGGERED! Land ${CFG.orbLabel}s to reset respins!`;
+      const rockets = CFG.id === 'rising-rockets';
+      let respins = rockets ? 4 : 3;
+      document.getElementById('statusText').textContent = `🔥 HOLD & SPIN TRIGGERED! ${featureRules[CFG.id]}`;
       fx.flash('#f59e0b', 0.24);
       fx.shake(stageEl, true);
       sfx.bigWin();
@@ -477,8 +509,8 @@
           return grandWin;
         }
         if (landedNew) {
-          respins = 3;
-          document.getElementById('statusText').textContent = `🔥 New ${CFG.orbLabel} locked! Respins reset to 3!`;
+          respins = rockets ? respins - 1 + newCoords.length : 3;
+          document.getElementById('statusText').textContent = `🔥 New ${CFG.orbLabel} locked! ${respins} tries left!`;
         } else {
           respins--;
         }
@@ -500,6 +532,16 @@
         }
       }
       counter.classList.add('hidden');
+      if (CFG.id === 'jjbx-gold') {
+        for (let r=0;r<ROWS;r++) {
+          const row = state.grid.map(col=>col[r]);
+          if (row.every(cell=>cell.type==='orb')) {
+            bonusTotal += row.reduce((n,cell)=>n+(cell.orbType==='cash'?cell.mult*bet:0),0);
+          }
+        }
+      } else if (CFG.id === 'lion-link') {
+        bonusTotal += bet * state.grid.filter(col=>col.every(cell=>cell.type==='orb')).length;
+      }
       await showWinBanner(bonusTotal, 'HOLD & SPIN COMPLETE!', `Collected all locked ${CFG.orbLabel}s!`);
       return bonusTotal;
     }
@@ -636,7 +678,7 @@
         await sleep(180);
         const rail = CFG.multRail || [1, 2, 3, 5];
 
-        while (true) {
+        while (state.comboIdx < 25) {
           const { win, winSet } = evalWays(baseBet);
           if (winSet.size === 0) break;
           const mult = rail[Math.min(state.comboIdx, rail.length - 1)];
@@ -657,7 +699,9 @@
           winSet.forEach(k => {
             const [c, r] = k.split(',').map(Number);
             const el = getCellEl(c, r);
-            if (state.grid[c][r].golden) {
+            if (CFG.id === 'wild-bandito' && state.grid[c][r].type === 'wild') {
+              state.grid[c][r].type = 'wild_transformed';
+            } else if (state.grid[c][r].golden) {
               state.grid[c][r] = { type: 'wild_transformed', id: 'W', golden: false };
               if (el) fx.burstEl(el, ['#fde047', '#ffffff'], 18);
             } else {
@@ -673,6 +717,9 @@
             state.grid[c] = kept;
           }
           state.comboIdx++;
+          if (CFG.id === 'boxing-king' && state.comboIdx % 2 === 0) {
+            state.grid[2][0] = { type: 'wild', id: 'W', golden: false };
+          }
           renderTopFeatureBar();
           renderGrid('anim-drop');
           await sleep(300);
@@ -770,7 +817,7 @@
     document.body.style.background = CFG.bgGrad;
     document.getElementById('gameTitle').textContent = CFG.title;
     document.getElementById('providerTag').textContent = CFG.provider;
-    document.getElementById('gameTagline').textContent = CFG.tagline;
+    document.getElementById('gameTagline').textContent = featureRules[CFG.id] || CFG.tagline;
 
     if (CFG.engine === 'reel3x3_mult') {
       document.getElementById('extraBetBtn').classList.remove('hidden');
@@ -788,18 +835,6 @@
       document.getElementById('modeTag').textContent = mode === 'demo' ? 'DEMO' : 'PLAY';
       document.getElementById('demoRefillBtn').classList.toggle('hidden', mode !== 'demo');
     });
-
-    if (CFG.jackpotMults) {
-      setInterval(() => {
-        state.jpSeed.grand += Math.random() * 0.35 + 0.03;
-        state.jpSeed.major += Math.random() * 0.08 + 0.01;
-        const jps = getJackpots();
-        const gEl = document.getElementById('jp-grand');
-        const mEl = document.getElementById('jp-major');
-        if (gEl) gEl.textContent = RoyalSDK.formatPHP(jps.grand);
-        if (mEl) mEl.textContent = RoyalSDK.formatPHP(jps.major);
-      }, 280);
-    }
 
     if (sfx.muted) document.getElementById("muteBtn").innerHTML = '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>';
     state.grid = genGrid();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ROYALPLUS PH — Online Casino & Live Perya Lobby</title>
+  <title>ROYALPLUS PH — Play Credit Demo</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono (tabular-nums for PHP tickers) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -132,6 +132,7 @@
       box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4), 0 8px 24px -6px rgba(16, 185, 129, 0.25);
     }
   </style>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./app.css"><link rel="icon" href="./icon-192.png">
 </head>
 <body class="bg-obsidian text-slate-100 min-h-screen flex flex-col selection:bg-gold/30 selection:text-gold-light">
 
@@ -157,7 +158,7 @@
             <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">ROYAL<span class="gold-gradient-text">PLUS</span></span>
             <span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold/15 text-gold border border-gold/30 uppercase tracking-wider">PH</span>
           </div>
-          <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Live Perya &amp; Casino Lobby</p>
+          <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Demo lobby · Play credits only</p>
         </div>
       </button>
     </div>
@@ -180,45 +181,17 @@
       <!-- Wallet Balance Pill -->
       <div id="headerWalletContainer" class="flex items-center bg-obsidian border border-borderline rounded-xl p-1 pl-3 gap-2.5">
         <div class="flex flex-col leading-none">
-          <span class="text-[10px] text-slate-400 font-medium">PHP Wallet</span>
+          <span class="text-[10px] text-slate-400 font-medium">Demo credits</span>
           <span id="headerBalanceText" class="font-mono font-bold text-xs sm:text-sm text-gold tabular-nums">₱10,000.00</span>
         </div>
         <button onclick="openCashierModal('deposit')"
           class="bg-emerald hover:bg-emerald-dark text-white font-bold text-xs px-2.5 sm:px-3 py-2 rounded-lg flex items-center gap-1.5 shadow-md shadow-emerald/20 transition">
           <i class="fa-solid fa-plus text-[10px]"></i>
-          <span class="hidden sm:inline">Deposit</span>
+          <span class="hidden sm:inline">Credits</span>
         </button>
       </div>
 
-      <!-- Auth Buttons (Login / Register) -->
-      <div id="headerLoggedOutBtns" class="flex items-center gap-1.5">
-        <button onclick="openAuthModal('login')"
-          class="px-2.5 sm:px-3 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderline text-xs font-semibold text-slate-200 transition">
-          Login
-        </button>
-        <button onclick="openAuthModal('register')"
-          class="px-2.5 sm:px-3 py-2 rounded-xl gold-gradient-bg text-obsidian text-xs font-extrabold shadow-lg shadow-gold/20 transition">
-          Register
-        </button>
-      </div>
-
-      <!-- Logged-In User Badge (Shown after auth) -->
-      <div id="headerUserMenu" class="hidden flex items-center gap-1.5">
-        <button onclick="selectCategory('vip')" title="VIP Profile"
-          class="hidden sm:flex items-center gap-2 bg-card hover:bg-cardhover border border-borderline rounded-xl px-2.5 py-1.5 transition">
-          <div class="w-6 h-6 rounded-lg bg-gold/20 border border-gold/40 flex items-center justify-center text-gold text-xs font-bold">
-            <i class="fa-solid fa-crown text-[10px]"></i>
-          </div>
-          <div class="text-left leading-tight">
-            <div class="text-xs font-bold text-slate-200">JuanDelaCruz</div>
-            <div class="text-[10px] text-gold font-semibold">Gold VIP</div>
-          </div>
-        </button>
-        <button onclick="logoutDemo()" title="Sign Out"
-          class="w-9 h-9 rounded-xl bg-card hover:bg-cardhover border border-borderline text-slate-400 hover:text-crimson flex items-center justify-center transition">
-          <i class="fa-solid fa-right-from-bracket text-xs"></i>
-        </button>
-      </div>
+      <button class="profile-btn" onclick="hub(online && !player ? 'login' : 'profile')" id="accountBtn" aria-label="Player account"><img src="./games/assets/covers/crown.webp" alt=""><span>Guest</span></button>
     </div>
   </header>
 
@@ -246,17 +219,17 @@
         </div>
 
         <div class="pt-4 mt-4 border-t border-borderline/80">
-          <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 sidebar-label">Rewards &amp; Club</div>
+          <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 sidebar-label">Your games</div>
           <button onclick="selectCategory('promotions')" data-cat="promotions"
             class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-card hover:text-white transition">
             <i class="fa-solid fa-gift w-5 text-center text-crimson"></i>
-            <span class="sidebar-label flex-1 text-left">Promotions</span>
+            <span class="sidebar-label flex-1 text-left">Game picks</span>
             <span class="sidebar-label text-[10px] font-bold bg-crimson/20 text-crimson px-1.5 py-0.5 rounded-md">HOT</span>
           </button>
           <button onclick="selectCategory('vip')" data-cat="vip"
             class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-card hover:text-white transition">
             <i class="fa-solid fa-crown w-5 text-center text-gold"></i>
-            <span class="sidebar-label flex-1 text-left">VIP Club</span>
+            <span class="sidebar-label flex-1 text-left">My games</span>
           </button>
         </div>
       </div>
@@ -268,12 +241,12 @@
             <span>All <span data-game-count></span> Games</span>
             <span class="flex items-center gap-1 text-emerald"><span class="w-1.5 h-1.5 rounded-full bg-emerald animate-live-dot"></span>Playable</span>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">Every slot, Pinoy Live perya, progressive &amp; EVO table launches live with PHP wallet sync.</p>
+          <p class="text-xs text-slate-400">Demo credits only · No cash value</p>
         </div>
         <button onclick="toggleSupportDrawer()"
           class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-card hover:bg-cardhover border border-borderline text-xs font-semibold text-slate-200 transition">
           <i class="fa-solid fa-headset text-gold"></i>
-          <span class="sidebar-label">24/7 Live Support</span>
+          <span class="sidebar-label">Demo support</span>
         </button>
       </div>
     </aside>
@@ -289,56 +262,56 @@
       <!-- ================================================================= -->
       <div id="lobbyView" class="space-y-6">
 
-        <!-- HERO CAROUSEL + LIVE GRAND JACKPOT TICKER -->
-        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Featured games and current activity -->
+        <section class="lobby-feature grid grid-cols-1 xl:grid-cols-12 gap-4">
           <!-- Hero Carousel (8 cols) -->
           <div class="xl:col-span-8 relative rounded-2xl overflow-hidden border border-borderline bg-card min-h-[220px] sm:min-h-[250px] flex flex-col justify-between">
             <div id="heroSlidesContainer" class="relative w-full h-full flex-1">
 
-              <!-- Slide 1: SUPER ACE DELUXE — PLAYABLE DEMO LIVE NOW -->
+              <!-- Slide 1: SUPER ACE DELUXE — PLAYABLE DEMO -->
               <div class="hero-slide absolute inset-0 p-5 sm:p-7 flex flex-col justify-between transition-opacity duration-500 opacity-100"
                 style="background: radial-gradient(circle at 82% 28%, rgba(245, 185, 66, 0.32), transparent 52%), radial-gradient(circle at 18% 88%, rgba(16, 185, 129, 0.25), transparent 50%), linear-gradient(135deg, #161f2e 0%, #0b0f17 100%);">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald/20 border border-emerald/45 text-emerald text-[11px] font-extrabold uppercase tracking-wider">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-live-dot"></span> Playable Demo Live Now
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-live-dot"></span> Free practice
                   </span>
                   <span class="text-xs text-gold font-semibold">JILI • 1,024 Ways • x10 Free Spins</span>
                 </div>
                 <div class="my-3 max-w-lg">
                   <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                    SUPER ACE DELUXE — <span class="gold-gradient-text">PLAYABLE DEMO LIVE NOW</span>
+                    SUPER ACE <span class="gold-gradient-text">DELUXE</span>
                   </h1>
                   <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-                    Experience cascading reels, Golden Card to Big Joker transformations, and explosive pop animations right inside the lobby.
+                    Match cards across the reels. Watch golden cards flip into wild jokers as each win cascades.
                   </p>
                 </div>
                 <div class="flex items-center gap-3 flex-wrap">
                   <button onclick="openGameModal('super-ace-deluxe', 'real')"
                     class="gold-gradient-bg text-obsidian font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-gold/25 flex items-center gap-2 transition">
-                    <i class="fa-solid fa-play"></i> Play Super Ace Deluxe
+                    <i class="fa-solid fa-play"></i> Play now
                   </button>
                   <button onclick="openGameModal('super-ace-deluxe', 'demo')"
                     class="bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-                    Launch Demo Mode
+                    Practice
                   </button>
                 </div>
               </div>
 
-              <!-- Slide 2: Color War Weekly Tournament -->
+              <!-- Slide 2: Color War Practice round -->
               <div class="hero-slide absolute inset-0 p-5 sm:p-7 flex flex-col justify-between transition-opacity duration-500 opacity-0 pointer-events-none"
                 style="background: radial-gradient(circle at 85% 30%, rgba(225, 29, 72, 0.35), transparent 55%), radial-gradient(circle at 15% 90%, rgba(245, 185, 66, 0.2), transparent 50%), linear-gradient(135deg, #161f2e 0%, #0b0f17 100%);">
                 <div class="flex items-center gap-2">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-crimson/20 border border-crimson/40 text-crimson text-[11px] font-bold uppercase tracking-wider">
-                    <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-live-dot"></span> Weekly Tournament
+                    <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-live-dot"></span> Practice round
                   </span>
                   <span class="text-xs text-slate-400 font-medium">Pinoy Perya Exclusive</span>
                 </div>
                 <div class="my-3 max-w-lg">
                   <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                    COLOR WAR <span class="gold-gradient-text">₱7,000,000</span> PRIZE POOL
+                    COLOR <span class="gold-gradient-text">GAME</span>
                   </h2>
                   <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-                    Climb the weekly Color Game &amp; Pula Puti leaderboard. Top 500 players share instant PHP cash prizes every Sunday!
+                    Try a color, roll the dice, and track the result in your play history.
                   </p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -348,7 +321,7 @@
                   </button>
                   <button onclick="selectCategory('promotions')"
                     class="bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-                    View Rules
+                    More games
                   </button>
                 </div>
               </div>
@@ -358,26 +331,26 @@
                 style="background: radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.3), transparent 55%), radial-gradient(circle at 20% 85%, rgba(245, 185, 66, 0.22), transparent 50%), linear-gradient(135deg, #111f24 0%, #0b0f17 100%);">
                 <div class="flex items-center gap-2">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald/20 border border-emerald/40 text-emerald text-[11px] font-bold uppercase tracking-wider">
-                    <i class="fa-solid fa-bolt"></i> Daily Rebate
+                    <i class="fa-solid fa-bolt"></i> Practice hand
                   </span>
-                  <span class="text-xs text-slate-400 font-medium">EVO Live Tables</span>
+                  <span class="text-xs text-slate-400 font-medium">Table games</span>
                 </div>
                 <div class="my-3 max-w-lg">
                   <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                    BACCARAT <span class="text-emerald">2.0% + 1.5%</span> INSTANT CASHBACK
+                    SPEED <span class="text-emerald">BACCARAT</span>
                   </h2>
                   <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-                    Zero turnover requirement on VIP rebates. Play Speed Baccarat &amp; Lightning Roulette with real-time PHP settlement.
+                    Play a quick practice hand or try a round of roulette with demo credits.
                   </p>
                 </div>
                 <div class="flex items-center gap-3">
                   <button onclick="openGameModal('speed-baccarat', 'real')"
                     class="bg-emerald hover:bg-emerald-dark text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-emerald/20 transition">
-                    Join Live Table
+                    Play Baccarat
                   </button>
                   <button onclick="openCashierModal('deposit')"
                     class="bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-                    Deposit via GCash
+                    Add demo credits
                   </button>
                 </div>
               </div>
@@ -399,40 +372,13 @@
             </div>
           </div>
 
-          <!-- Live Grand Jackpot Ticker Panel (4 cols) -->
+
           <div class="xl:col-span-4 relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-b from-[#1e1a12] via-card to-slatebase p-5 flex flex-col justify-between shimmer-overlay">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold">
-                  <i class="fa-solid fa-coins"></i>
-                </div>
-                <div>
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-gold">Grand Jackpot Pool</div>
-                  <div class="text-[10px] text-slate-400">Live Linked PHP Network</div>
-                </div>
-              </div>
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald bg-emerald/15 border border-emerald/30 px-2 py-0.5 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-live-dot"></span> LIVE
-              </span>
-            </div>
-
-            <div class="my-4 py-3.5 px-4 rounded-xl bg-obsidian/90 border border-gold/30 text-center shadow-inner">
-              <div id="grandJackpotCounter" class="font-mono font-extrabold text-2xl sm:text-3xl gold-gradient-text tabular-nums tracking-tight">
-                ₱71,517,563.99
-              </div>
-              <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-center gap-2">
-                <span><i class="fa-solid fa-users text-gold/80 mr-1"></i>14,820 Players Online</span>
-                <span>•</span>
-                <span>Updated Real-Time</span>
-              </div>
-            </div>
-
-            <div id="liveWinnerStrip" class="flex items-center justify-between bg-obsidian/60 border border-borderline rounded-xl px-3 py-2 text-xs">
-              <div class="flex items-center gap-2 truncate">
-                <span class="text-gold"><i class="fa-solid fa-trophy"></i></span>
-                <span id="liveWinnerText" class="text-slate-400 truncate">0917***842 won <strong class="text-emerald font-mono">₱184,500</strong></span>
-              </div>
-              <span id="liveWinnerGame" class="text-[10px] text-gold shrink-0 ml-2 font-semibold">Super Ace</span>
+            <div class="activity">
+              <div class="flex items-center justify-between"><span class="eyebrow">Your activity</span><button onclick="hub('history')">History ›</button></div>
+              <strong id="activityAmount">₱0.00</strong><span id="activityLabel">Latest credit change</span>
+              <div id="activityLines"></div>
+              <div class="links"><button onclick="hub('profile')">My games</button><button onclick="hub('limits')">Play limits</button><button onclick="hub('support')" id="inboxBtn">Inbox</button></div>
             </div>
           </div>
         </section>
@@ -454,87 +400,17 @@
       <!-- PROMOTIONS VIEW                                                   -->
       <!-- ================================================================= -->
       <div id="promotionsView" class="hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderline pb-4">
-          <div>
-            <h2 class="text-2xl font-extrabold text-white">Promotions &amp; Bonuses</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Exclusive PHP rebates, welcome bonuses, and weekly perya tournaments.</p>
-          </div>
-          <button onclick="selectCategory('all')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderline text-xs font-semibold text-slate-200 transition">
-            <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Lobby
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          <div class="bg-card border border-emerald/40 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-gold/60 transition">
-            <div class="h-36 p-5 flex flex-col justify-between" style="background: linear-gradient(135deg, #064e3b 0%, #161f2e 100%);">
-              <span class="self-start text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald text-white uppercase">Playable Now</span>
-              <h3 class="text-xl font-extrabold text-white">Super Ace Deluxe Free Demo</h3>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-              <p class="text-xs text-slate-300 leading-relaxed">Test the 1,024-ways cascading engine, Golden Card Joker flips, and x10 Free Spins with instant virtual PHP refills.</p>
-              <button onclick="openGameModal('super-ace-deluxe', 'real')" class="w-full py-2.5 rounded-xl gold-gradient-bg text-obsidian font-extrabold text-xs transition">Play Super Ace Deluxe</button>
-            </div>
-          </div>
-
-          <div class="bg-card border border-borderline rounded-2xl overflow-hidden flex flex-col justify-between hover:border-gold/50 transition">
-            <div class="h-36 p-5 flex flex-col justify-between" style="background: linear-gradient(135deg, #3b0d1d 0%, #161f2e 100%);">
-              <span class="self-start text-[10px] font-bold px-2.5 py-1 rounded-full bg-crimson text-white uppercase">Weekly Event</span>
-              <h3 class="text-xl font-extrabold text-white">Color War ₱7,000,000 Pool</h3>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-              <p class="text-xs text-slate-300 leading-relaxed">Wager on Color Game, Pula Puti, or Drop Ball to earn leaderboard points. Instant cash payouts every Sunday 23:59 PHT.</p>
-              <button onclick="openGameModal('color-game', 'real')" class="w-full py-2.5 rounded-xl bg-cardhover hover:bg-borderline border border-gold/40 text-gold font-extrabold text-xs transition">Play Color Game</button>
-            </div>
-          </div>
-
-          <div class="bg-card border border-borderline rounded-2xl overflow-hidden flex flex-col justify-between hover:border-gold/50 transition">
-            <div class="h-36 p-5 flex flex-col justify-between" style="background: linear-gradient(135deg, #3a290b 0%, #111827 100%);">
-              <span class="self-start text-[10px] font-bold px-2.5 py-1 rounded-full bg-gold text-obsidian uppercase">First Deposit</span>
-              <h3 class="text-xl font-extrabold text-white">100% GCash / Maya Welcome</h3>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-              <p class="text-xs text-slate-300 leading-relaxed">Deposit at least ₱100 via GCash or Maya and receive up to ₱5,000 bonus credits for Slot Games and Live Casino.</p>
-              <button onclick="openCashierModal('deposit')" class="w-full py-2.5 rounded-xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-xs transition">Claim via Deposit</button>
-            </div>
-          </div>
-        </div>
+        <h2 class="text-xl font-bold">Game picks</h2>
+        <p class="text-sm text-slate-400">Practice with a fresh demo balance. These rounds leave your wallet unchanged.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" id="picks"></div>
       </div>
 
       <!-- ================================================================= -->
       <!-- VIP CLUB VIEW                                                     -->
       <!-- ================================================================= -->
       <div id="vipView" class="hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderline pb-4">
-          <div>
-            <h2 class="text-2xl font-extrabold text-white">RoyalPlus <span class="gold-gradient-text">VIP Club</span></h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Higher withdrawal limits, personal account hosts, and boosted daily rebates.</p>
-          </div>
-          <button onclick="selectCategory('all')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderline text-xs font-semibold text-slate-200 transition">
-            <i class="fa-solid fa-arrow-left mr-1.5"></i> Back to Lobby
-          </button>
-        </div>
-
-        <div class="bg-gradient-to-r from-[#231d12] via-card to-slatebase border border-gold/40 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl gold-gradient-bg flex items-center justify-center text-obsidian text-2xl shadow-lg shadow-gold/20">
-              <i class="fa-solid fa-crown"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-gold">Current Tier</div>
-              <div class="text-2xl font-extrabold text-white">Gold VIP <span class="text-sm font-normal text-slate-400">(Level 4)</span></div>
-              <div class="text-xs text-slate-300 mt-1">Progress to Platinum VIP: <span class="font-mono text-gold font-bold">72%</span></div>
-            </div>
-          </div>
-          <div class="w-full md:w-72 space-y-2">
-            <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-borderline">
-              <div class="h-full gold-gradient-bg rounded-full" style="width: 72%;"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
-              <span>₱360,000 Wagered</span>
-              <span>Goal: ₱500,000</span>
-            </div>
-          </div>
-        </div>
+        <div class="links"><button onclick="hub('profile')">My profile</button><button onclick="hub('history')">Activity</button><button onclick="hub('limits')">Play limits</button></div>
+        <div id="library"></div>
       </div>
 
       <!-- ================================================================= -->
@@ -542,16 +418,7 @@
       <!-- ================================================================= -->
       <footer class="mt-12 pt-8 border-t border-borderline text-slate-400 text-xs space-y-6">
         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div class="space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Supported PH Payment Channels</div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1.5 rounded-lg bg-card border border-borderline font-bold text-sky-400 flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> GCash</span>
-              <span class="px-3 py-1.5 rounded-lg bg-card border border-borderline font-bold text-emerald flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen"></i> Maya</span>
-              <span class="px-3 py-1.5 rounded-lg bg-card border border-borderline font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-car"></i> GrabPay</span>
-              <span class="px-3 py-1.5 rounded-lg bg-card border border-borderline font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-building-columns"></i> UnionBank</span>
-              <span class="px-3 py-1.5 rounded-lg bg-card border border-borderline font-bold text-blue-400 flex items-center gap-1.5"><i class="fa-solid fa-landmark"></i> BDO</span>
-            </div>
-          </div>
+          <div>Demo credits have no cash value. <button class="text-gold" onclick="hub('limits')">Set play limits</button></div>
 
           <div class="flex items-center gap-3">
             <div class="px-3 py-2 rounded-xl bg-card border border-crimson/40 flex items-center gap-2">
@@ -573,8 +440,8 @@
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-borderline/60 text-[11px] text-slate-500">
           <div class="flex flex-wrap items-center gap-4">
-            <button onclick="showToast('Terms & Conditions placeholder opened.')" class="hover:text-slate-300">Terms of Service</button>
-            <button onclick="showToast('Privacy Policy placeholder opened.')" class="hover:text-slate-300">Privacy Policy</button>
+            <button onclick="hub('terms')">Demo terms</button>
+            <button onclick="hub('privacy')">Privacy</button>
             <button onclick="toggleSupportDrawer()" class="hover:text-slate-300">Contact Support</button>
           </div>
           <div>© 2026 ROYALPLUS PH Prototype. <span data-game-count></span> playable games.</div>
@@ -599,66 +466,36 @@
       <div class="w-12 h-12 rounded-2xl bg-emerald shadow-lg shadow-emerald/30 border-4 border-slatebase flex items-center justify-center text-white text-lg">
         <i class="fa-solid fa-wallet"></i>
       </div>
-      <span class="text-[10px] font-bold text-emerald mt-0.5">Deposit</span>
+      <span class="text-[10px] font-bold text-emerald mt-0.5">Credits</span>
     </button>
     <button onclick="selectCategory('promotions')" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400" data-mcat="promotions">
       <i class="fa-solid fa-gift text-base"></i>
-      <span class="text-[10px] font-semibold">Promos</span>
+      <span class="text-[10px] font-semibold">Picks</span>
     </button>
     <button onclick="selectCategory('vip')" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400" data-mcat="vip">
       <i class="fa-solid fa-crown text-base"></i>
-      <span class="text-[10px] font-semibold">VIP</span>
+      <span class="text-[10px] font-semibold">Library</span>
     </button>
   </nav>
 
   <!-- ===================================================================== -->
   <!-- FLOATING 24/7 LIVE SUPPORT BUTTON & DRAWER                            -->
   <!-- ===================================================================== -->
-  <button onclick="toggleSupportDrawer()" aria-label="Open 24/7 Live Support"
+  <button onclick="toggleSupportDrawer()" aria-label="Open Demo support"
     class="fixed right-4 bottom-20 lg:bottom-6 z-40 w-12 h-12 rounded-2xl gold-gradient-bg text-obsidian shadow-xl shadow-gold/25 flex items-center justify-center hover:scale-105 transition">
     <i class="fa-solid fa-headset text-lg"></i>
     <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald border-2 border-obsidian"></span>
   </button>
 
-  <div id="supportDrawer" class="hidden fixed right-4 bottom-36 lg:bottom-20 z-50 w-[calc(100vw-2rem)] sm:w-80 bg-slatebase border border-borderline rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-    <div class="bg-card px-4 py-3 border-b border-borderline flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gold/20 text-gold flex items-center justify-center">
-          <i class="fa-solid fa-headset text-sm"></i>
-        </div>
-        <div>
-          <div class="text-xs font-bold text-white">24/7 Live Support PH</div>
-          <div class="text-[10px] text-emerald flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald"></span> Agents Online
-          </div>
-        </div>
-      </div>
-      <button onclick="toggleSupportDrawer()" class="text-slate-400 hover:text-white p-1">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div id="supportMessages" class="p-4 space-y-3 h-56 overflow-y-auto text-xs bg-obsidian/60">
-      <div class="bg-card border border-borderline rounded-xl rounded-tl-none p-3 text-slate-200">
-        Magandang araw! 👋 Welcome to RoyalPlus PH Support. Need help with Super Ace Deluxe or your demo wallet?
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button onclick="sendQuickSupport('Play Super Ace Deluxe')" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardhover border border-borderline text-[11px] text-gold transition">Super Ace Help</button>
-        <button onclick="sendQuickSupport('GCash Deposit Inquiry')" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardhover border border-borderline text-[11px] text-gold transition">GCash Deposit</button>
-        <button onclick="sendQuickSupport('Deployment Guide')" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardhover border border-borderline text-[11px] text-gold transition">GitHub / Vercel</button>
-      </div>
-    </div>
-    <form onsubmit="handleSupportSubmit(event)" class="p-2.5 bg-card border-t border-borderline flex items-center gap-2">
-      <input id="supportInput" type="text" placeholder="Type a message..." class="flex-1 bg-obsidian border border-borderline rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold/50" />
-      <button type="submit" class="w-8 h-8 rounded-xl gold-gradient-bg text-obsidian flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-paper-plane text-xs"></i>
-      </button>
-    </form>
-  </div>
+  <dialog id="hub" aria-labelledby="hubTitle">
+    <div class="panel-head"><h2 id="hubTitle"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></div>
+    <div id="hubContent"></div><p role="alert" id="hubError"></p>
+  </dialog>
 
   <!-- ===================================================================== -->
   <!-- MODAL 1: GAME LAUNCH MODAL         -->
   <!-- ===================================================================== -->
-  <div id="gameLaunchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div id="gameLaunchModal" role="dialog" aria-modal="true" aria-labelledby="gmTitle" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slatebase border border-borderline rounded-2xl w-full max-w-6xl h-[90vh] sm:h-[86vh] overflow-hidden shadow-2xl flex flex-col">
 
       <!-- Modal Header Bar -->
@@ -679,13 +516,13 @@
             <span id="gmBalance" class="font-mono font-bold text-xs text-gold tabular-nums">₱10,000.00</span>
           </div>
 
-          <button id="gmReloadBtn" onclick="reloadPlayableGame()" title="Reload Game"
-            class="hidden w-8 h-8 rounded-lg bg-obsidian hover:bg-cardhover border border-borderline text-slate-300 hover:text-gold flex items-center justify-center transition">
+          <button id="gmReloadBtn" onclick="reloadPlayableGame()" aria-label="Reload Game" title="Reload Game"
+            class="w-8 h-8 rounded-lg bg-obsidian hover:bg-cardhover border border-borderline text-slate-300 hover:text-gold flex items-center justify-center transition">
             <i class="fa-solid fa-rotate-right text-xs"></i>
           </button>
 
-          <button id="gmFullscreenBtn" onclick="toggleGameFullscreen()" title="Fullscreen"
-            class="hidden w-8 h-8 rounded-lg bg-obsidian hover:bg-cardhover border border-borderline text-slate-300 hover:text-gold flex items-center justify-center transition">
+          <button id="gmFullscreenBtn" onclick="toggleGameFullscreen()" aria-label="Fullscreen" title="Fullscreen"
+            class="w-8 h-8 rounded-lg bg-obsidian hover:bg-cardhover border border-borderline text-slate-300 hover:text-gold flex items-center justify-center transition">
             <i class="fa-solid fa-expand text-xs"></i>
           </button>
 
@@ -722,27 +559,18 @@
       <div class="bg-card px-5 py-4 border-b border-borderline flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-wallet text-emerald"></i>
-          <h3 class="font-extrabold text-white text-base">PHP Cashier</h3>
+          <h3 class="font-extrabold text-white text-base">Demo wallet</h3>
         </div>
         <button onclick="closeCashierModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="grid grid-cols-2 p-2 bg-obsidian border-b border-borderline gap-2">
-        <button id="tabDeposit" onclick="switchCashierTab('deposit')" class="py-2 rounded-xl text-xs font-bold bg-emerald text-white transition">Deposit (Cash-In)</button>
-        <button id="tabWithdraw" onclick="switchCashierTab('withdraw')" class="py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition">Withdraw (Cash-Out)</button>
+        <button id="tabCredits" onclick="switchCashierTab('deposit')" class="py-2 rounded-xl text-xs font-bold bg-emerald text-white transition">Add credits</button>
+        <button id="tabWithdraw" onclick="switchCashierTab('withdraw')" class="py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition">Remove credits</button>
       </div>
 
       <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Select PH Payment Method</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="selectPaymentMethod('GCash', this)" class="pm-btn py-2.5 px-2 rounded-xl border border-gold bg-gold/10 text-white text-xs font-bold transition">GCash</button>
-            <button type="button" onclick="selectPaymentMethod('Maya', this)" class="pm-btn py-2.5 px-2 rounded-xl border border-borderline bg-card text-slate-300 text-xs font-bold hover:border-slate-500 transition">Maya</button>
-            <button type="button" onclick="selectPaymentMethod('GrabPay', this)" class="pm-btn py-2.5 px-2 rounded-xl border border-borderline bg-card text-slate-300 text-xs font-bold hover:border-slate-500 transition">GrabPay</button>
-            <button type="button" onclick="selectPaymentMethod('UnionBank', this)" class="pm-btn py-2.5 px-2 rounded-xl border border-borderline bg-card text-slate-300 text-xs font-bold hover:border-slate-500 transition">UnionBank</button>
-            <button type="button" onclick="selectPaymentMethod('BDO', this)" class="pm-btn py-2.5 px-2 rounded-xl border border-borderline bg-card text-slate-300 text-xs font-bold hover:border-slate-500 transition">BDO</button>
-          </div>
-        </div>
+
 
         <div>
           <div class="flex justify-between items-center mb-1.5">
@@ -764,62 +592,17 @@
 
         <button id="cashierSubmitBtn" onclick="processCashierTransaction()"
           class="w-full py-3 rounded-xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-sm shadow-lg shadow-emerald/20 transition">
-          Confirm Instant Deposit (GCash)
+          Add credits
         </button>
         <p class="text-[10px] text-center text-slate-500">Demo simulation: updates your local PHP wallet balance instantly.</p>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: AUTH MODAL (+63 PH MOBILE PREFIX)                            -->
-  <!-- ===================================================================== -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slatebase border border-borderline rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="bg-card px-5 py-4 border-b border-borderline flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-shield-halved text-gold"></i>
-          <h3 id="authModalTitle" class="font-extrabold text-white text-base">Member Login</h3>
-        </div>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
 
-      <div class="grid grid-cols-2 p-2 bg-obsidian border-b border-borderline gap-2">
-        <button id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold gold-gradient-bg text-obsidian transition">Login</button>
-        <button id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition">Register</button>
-      </div>
-
-      <form onsubmit="handleAuthSubmit(event)" class="p-5 space-y-4">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">PH Mobile Number</label>
-          <div class="flex items-center bg-obsidian border border-borderline rounded-xl overflow-hidden focus-within:border-gold">
-            <span class="px-3 py-2.5 bg-card border-r border-borderline text-xs font-mono font-bold text-gold">+63</span>
-            <input type="tel" required placeholder="917 882 4190" value="917 882 4190"
-              class="flex-1 bg-transparent px-3 py-2.5 text-sm font-mono text-white focus:outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">SMS OTP / Password</label>
-          <div class="flex gap-2">
-            <input type="password" required placeholder="Enter 6-digit OTP or password" value="123456"
-              class="flex-1 bg-obsidian border border-borderline rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
-            <button type="button" onclick="showToast('Simulated SMS OTP sent to +63 917***4190!')"
-              class="px-3 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderline text-xs font-bold text-gold shrink-0 transition">
-              Send OTP
-            </button>
-          </div>
-        </div>
-
-        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl gold-gradient-bg text-obsidian font-extrabold text-sm shadow-lg shadow-gold/20 transition">
-          Sign In to Lobby
-        </button>
-      </form>
-    </div>
-  </div>
 
   <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="fixed top-20 right-4 z-[60] space-y-2 pointer-events-none"></div>
+  <div id="toastContainer" aria-live="polite" class="fixed top-20 right-4 z-[60] space-y-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION JAVASCRIPT                                                -->
@@ -848,16 +631,14 @@
     }
 
     const appState = {
-      isLoggedIn: false,
+
       balance: loadPersistedBalance(),
       activeCategory: 'all',
       searchQuery: '',
-      favorites: new Set(['super-ace-deluxe', 'color-game', 'speed-baccarat']),
-      grandJackpot: 71517563.99,
+      favorites: new Set(),
       activeSlide: 0,
       cashierTab: 'deposit',
-      selectedPaymentMethod: 'GCash',
-      authTab: 'login',
+
       currentGame: null,
       currentGameLaunch: null,
       sidebarCollapsed: false
@@ -869,9 +650,9 @@
     const CATEGORIES = [
       { id: 'all',         label: 'Lobby',       icon: 'fa-solid fa-fire-flame-curved', color: 'text-gold' },
       { id: 'slots',       label: 'Slots',       icon: 'fa-solid fa-gem',               color: 'text-sky-400' },
-      { id: 'pinoy-live',  label: 'Pinoy Live',  icon: 'fa-solid fa-dice',              color: 'text-crimson' },
+      { id: 'pinoy-live',  label: 'Perya',  icon: 'fa-solid fa-dice',              color: 'text-crimson' },
       { id: 'progressive', label: 'Progressive', icon: 'fa-solid fa-coins',             color: 'text-amber-400' },
-      { id: 'live-casino', label: 'Live Casino', icon: 'fa-solid fa-video',             color: 'text-emerald' }
+      { id: 'live-casino', label: 'Tables', icon: 'fa-solid fa-video',             color: 'text-emerald' }
     ];
 
     /* =======================================================================
@@ -884,10 +665,10 @@
       { id: 'fortune-gems',     title: 'Fortune Gems',     provider: 'JILI',    category: 'slots', playableUrl: './games/slot-studio.html?game=fortune-gems',   badge: 'HOT',     rtp: '97.0%', art: 'fortune-gems' },
       { id: 'golden-empire',    title: 'Golden Empire',    provider: 'JILI',    category: 'slots', playableUrl: './games/slot-studio.html?game=golden-empire',  badge: 'TOP',     rtp: '96.8%', art: 'golden-empire' },
       { id: 'boxing-king',      title: 'Boxing King',      provider: 'JILI',    category: 'slots', playableUrl: './games/slot-studio.html?game=boxing-king',    badge: 'HOT',     rtp: '96.7%', art: 'boxing-king' },
-      { id: 'fortune-tiger',    title: 'Fortune Tiger',    provider: 'PG SOFT', category: 'slots', playableUrl: './games/slot-studio.html?game=fortune-tiger',  badge: '96.8%',   rtp: '96.8%', art: 'fortune-tiger' },
+      { id: 'fortune-tiger',    title: 'Fortune Tiger',    provider: 'PG SOFT', category: 'slots', playableUrl: './games/slot-studio.html?game=fortune-tiger',  badge: 'BONUS',   rtp: '96.8%', art: 'fortune-tiger' },
       { id: 'wild-bandito',     title: 'Wild Bandito',     provider: 'PG SOFT', category: 'slots', playableUrl: './games/slot-studio.html?game=wild-bandito',   badge: 'NEW',     rtp: '96.7%', art: 'wild-bandito' },
 
-      // --- Pinoy Live Exclusives (All Playable) ---
+      // --- Perya Exclusives (All Playable) ---
       { id: 'color-game',   title: 'Color Game',   provider: 'ROYALPLUS LIVE', category: 'pinoy-live', playableUrl: './games/color-game.html',   isLive: true, players: 4285, badge: 'LIVE', rtp: '97.2%', art: 'color-game' },
       { id: 'pula-puti',    title: 'Pula Puti',    provider: 'ROYALPLUS LIVE', category: 'pinoy-live', playableUrl: './games/pula-puti.html',    isLive: true, players: 2610, badge: 'LIVE', rtp: '96.8%', art: 'pula-puti' },
       { id: 'drop-ball',    title: 'Drop Ball',    provider: 'ROYALPLUS LIVE', category: 'pinoy-live', playableUrl: './games/drop-ball.html',    isLive: true, players: 1842, badge: 'NEW',  rtp: '97.0%', art: 'drop-ball' },
@@ -899,11 +680,11 @@
       { id: 'rising-rockets',  title: 'Rising Rockets',  provider: 'ROYAL SLOTS',    category: 'progressive', playableUrl: './games/slot-studio.html?game=rising-rockets',  jackpot: 5230190.10,  badge: 'JACKPOT', rtp: '96.5%', art: 'rockets' },
       { id: 'lion-link',       title: 'Lion Link',       provider: 'ARISTOCRAT',     category: 'progressive', playableUrl: './games/slot-studio.html?game=lion-link',       jackpot: 11205410.80, badge: 'HOT',     rtp: '96.3%', art: 'lion-link' },
 
-      // --- EVO Live Tables (All Playable) ---
-      { id: 'lightning-roulette', title: 'Lightning Roulette', provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/lightning-roulette.html', isLive: true, players: 1420, badge: '500x', rtp: '97.3%', art: 'roulette' },
-      { id: 'crazy-time',         title: 'Crazy Time',         provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/crazy-time.html',         isLive: true, players: 3110, badge: 'LIVE', rtp: '96.1%', art: 'crazy-time' },
-      { id: 'speed-baccarat',     title: 'Speed Baccarat',     provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/speed-baccarat.html',     isLive: true, players: 1940, badge: 'HOT',  rtp: '98.9%', art: 'baccarat' },
-      { id: 'blackjack-vip',      title: 'Blackjack VIP',      provider: 'EVO LIVE', category: 'live-casino', playableUrl: './games/blackjack-vip.html',      isLive: true, players: 520,  badge: 'VIP',  rtp: '99.3%', art: 'blackjack' }
+      // --- Table games (All Playable) ---
+      { id: 'lightning-roulette', title: 'Lightning Roulette', provider: 'TABLE', category: 'live-casino', playableUrl: './games/lightning-roulette.html', isLive: true, players: 1420, badge: '500x', rtp: '97.3%', art: 'roulette' },
+      { id: 'crazy-time',         title: 'Crazy Time',         provider: 'TABLE', category: 'live-casino', playableUrl: './games/crazy-time.html',         isLive: true, players: 3110, badge: 'LIVE', rtp: '96.1%', art: 'crazy-time' },
+      { id: 'speed-baccarat',     title: 'Speed Baccarat',     provider: 'TABLE', category: 'live-casino', playableUrl: './games/speed-baccarat.html',     isLive: true, players: 1940, badge: 'HOT',  rtp: '98.9%', art: 'baccarat' },
+      { id: 'blackjack-vip',      title: 'Blackjack VIP',      provider: 'TABLE', category: 'live-casino', playableUrl: './games/blackjack-vip.html',      isLive: true, players: 520,  badge: 'VIP',  rtp: '99.3%', art: 'blackjack' }
     ];
 
     const playableCount = GAMES.filter(game => game.playableUrl).length;
@@ -928,88 +709,9 @@
             <img src="./games/assets/wild-bounty/wild.png" alt="" class="w-14 sm:w-16 h-auto object-contain transform rotate-12 translate-x-5 translate-y-1 opacity-90 drop-shadow-lg group-hover:rotate-15 group-hover:translate-x-6 transition duration-300" />
             <img src="./games/assets/wild-bounty/logo.png" alt="Wild Bounty Showdown" class="w-24 sm:w-28 h-auto object-contain absolute drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] group-hover:scale-110 transition duration-300" />
           </div>`,
-        'fortune-gems': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #0c3b31, #0c1219);">
-            <i class="fa-solid fa-gem text-4xl text-emerald drop-shadow-lg"></i>
-          </div>`,
-        'golden-empire': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #4a350a, #11100c);">
-            <i class="fa-solid fa-landmark text-4xl text-gold drop-shadow-lg"></i>
-          </div>`,
-        'boxing-king': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #5c121f, #110d14);">
-            <i class="fa-solid fa-hand-fist text-4xl text-crimson drop-shadow-lg"></i>
-          </div>`,
-        'fortune-tiger': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #5e2c09, #120d0a);">
-            <i class="fa-solid fa-paw text-4xl text-amber-400 drop-shadow-lg"></i>
-          </div>`,
-        'wild-bandito': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #34164d, #0f0c18);">
-            <i class="fa-solid fa-hat-cowboy text-4xl text-gold-light drop-shadow-lg"></i>
-          </div>`,
-        'color-game': `
-          <div class="w-full h-full flex items-center justify-center p-4" style="background: radial-gradient(circle at 50% 30%, #3b1224, #0f131e);">
-            <div class="grid grid-cols-3 gap-1.5 w-28 transform -rotate-3 group-hover:rotate-0 transition duration-300">
-              <div class="h-8 rounded-md bg-rose-600 border border-white/25"></div>
-              <div class="h-8 rounded-md bg-blue-600 border border-white/25"></div>
-              <div class="h-8 rounded-md bg-amber-400 border border-white/25"></div>
-              <div class="h-8 rounded-md bg-slate-100 border border-white/25"></div>
-              <div class="h-8 rounded-md bg-pink-500 border border-white/25"></div>
-              <div class="h-8 rounded-md bg-emerald-500 border border-white/25"></div>
-            </div>
-          </div>`,
-        'pula-puti': `
-          <div class="w-full h-full flex items-center justify-center gap-3" style="background: radial-gradient(circle at 50% 40%, #4a0e1c, #10131c);">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-rose-400 to-rose-700 border-2 border-rose-200/40 flex items-center justify-center font-extrabold text-white text-xs">PULA</div>
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-white to-slate-300 border-2 border-white/70 flex items-center justify-center font-extrabold text-obsidian text-xs">PUTI</div>
-          </div>`,
-        'drop-ball': `
-          <div class="w-full h-full flex flex-col items-center justify-center gap-2" style="background: radial-gradient(circle at 50% 25%, #1e2942, #0d111a);">
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gold-light to-crimson flex items-center justify-center text-[10px] font-black text-obsidian">8x</div>
-            <div class="flex gap-2"><span class="w-5 h-3 rounded bg-emerald/40 border border-emerald"></span><span class="w-5 h-3 rounded bg-gold/40 border border-gold"></span><span class="w-5 h-3 rounded bg-crimson/40 border border-crimson"></span></div>
-          </div>`,
-        'sic-bo': `
-          <div class="w-full h-full flex items-center justify-center gap-2" style="background: radial-gradient(circle at 50% 30%, #3a1d0e, #10131c);">
-            <i class="fa-solid fa-dice-six text-3xl text-gold"></i>
-            <i class="fa-solid fa-dice-five text-3xl text-crimson -mt-4"></i>
-            <i class="fa-solid fa-dice-four text-3xl text-gold-light"></i>
-          </div>`,
-        'bao-zhu': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #6b1118, #140b0e);">
-            <i class="fa-solid fa-fire-flame-curved text-4xl text-gold"></i>
-          </div>`,
-        'jjbx': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #523908, #12100b);">
-            <div class="w-16 h-16 rounded-2xl border-2 border-gold/60 bg-gold/15 flex items-center justify-center"><span class="font-extrabold text-xl gold-gradient-text">JJBX</span></div>
-          </div>`,
-        'rockets': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #1f264a, #0c0f1a);">
-            <i class="fa-solid fa-rocket text-4xl text-gold transform -rotate-12"></i>
-          </div>`,
-        'lion-link': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #5e1d11, #140d0c);">
-            <div class="w-14 h-14 rounded-full border-2 border-gold bg-gold/15 flex items-center justify-center"><i class="fa-solid fa-crown text-2xl text-gold"></i></div>
-          </div>`,
-        'roulette': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #152e28, #0b1014);">
-            <div class="w-14 h-14 rounded-full border-4 border-gold/70 border-t-crimson border-b-emerald flex items-center justify-center font-mono font-bold text-xs text-white">00</div>
-          </div>`,
-        'crazy-time': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #4b1329, #10121b);">
-            <i class="fa-solid fa-dharmachakra text-4xl text-gold animate-spin" style="animation-duration: 14s;"></i>
-          </div>`,
-        'baccarat': `
-          <div class="w-full h-full flex items-center justify-center gap-2" style="background: radial-gradient(circle at 50% 30%, #0b3a2e, #0b1214);">
-            <div class="w-9 h-12 rounded bg-white text-crimson font-black flex items-center justify-center text-sm shadow">9♥</div>
-            <div class="w-9 h-12 rounded bg-white text-obsidian font-black flex items-center justify-center text-sm shadow">K♠</div>
-          </div>`,
-        'blackjack': `
-          <div class="w-full h-full flex items-center justify-center" style="background: radial-gradient(circle at 50% 30%, #1c2538, #0b0e14);">
-            <div class="font-mono font-extrabold text-2xl gold-gradient-text border border-gold/40 px-3 py-1 rounded-xl bg-obsidian/60">21</div>
-          </div>`
+
       };
-      return arts[artType] || arts['super-ace'];
+      return arts[artType] || '';
     }
 
     /* =======================================================================
@@ -1070,7 +772,7 @@
       } else if (game.isLive) {
         badgeHtml = `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-crimson/90 text-white text-[10px] font-extrabold tracking-wide shadow">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-live-dot"></span> LIVE
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-live-dot"></span> DEMO
           </span>`;
       } else {
         const cls = (game.badge === 'HOT') ? 'bg-crimson text-white' : (game.badge === 'JACKPOT' || game.badge === 'VIP') ? 'bg-gold text-obsidian' : 'bg-emerald text-white';
@@ -1079,10 +781,10 @@
 
       return `
         <div onclick="openGameModal('${game.id}', 'real')" role="button" tabindex="0"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGameModal('${game.id}','real');}"
+          onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openGameModal('${game.id}','real');}"
           class="game-card cursor-pointer group relative bg-card border ${isFeatured ? 'border-emerald/55 playable-card-glow' : 'border-borderline'} rounded-2xl overflow-hidden flex flex-col">
           <div class="relative aspect-[4/3] w-full overflow-hidden">
-            ${getGameArtworkHTML(game.art)}
+            ${getGameArtworkHTML(game.art) || `<img class="game-cover" loading="lazy" width="274" height="274" alt="" src="./games/assets/covers/${game.id}.webp">`}
 
             <div class="absolute top-2 left-2 z-10">${badgeHtml}</div>
 
@@ -1091,15 +793,7 @@
               <i class="${isFav ? 'fa-solid fa-heart text-crimson' : 'fa-regular fa-heart text-slate-300'} text-xs"></i>
             </button>
 
-            ${game.jackpot ? `
-              <div class="absolute bottom-2 inset-x-2 z-10 bg-obsidian/90 border border-gold/40 rounded-lg px-2 py-1 text-center backdrop-blur-sm">
-                <span id="jp-${game.id}" class="font-mono font-extrabold text-[11px] text-gold tabular-nums">${formatPHP(game.jackpot)}</span>
-              </div>
-            ` : game.players ? `
-              <div class="absolute bottom-2 left-2 z-10 bg-obsidian/80 border border-white/10 rounded-md px-2 py-0.5 text-[10px] text-slate-200 font-medium flex items-center gap-1">
-                <i class="fa-solid fa-user text-emerald text-[9px]"></i> ${game.players.toLocaleString()}
-              </div>
-            ` : ''}
+
 
             <!-- Hover Action Overlay -->
             <div class="absolute inset-0 bg-obsidian/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 flex flex-col items-center justify-center gap-2 p-3">
@@ -1118,7 +812,7 @@
             <div class="font-bold text-xs sm:text-sm text-white truncate" title="${game.title}">${game.title}</div>
             <div class="flex items-center justify-between mt-1 text-[10px] text-slate-400">
               <span class="font-semibold uppercase tracking-wide truncate">${game.provider}</span>
-              <span class="font-mono text-emerald/90 font-semibold shrink-0">RTP ${game.rtp}</span>
+              <span class="font-mono text-emerald/90 font-semibold shrink-0">Demo</span>
             </div>
           </div>
         </div>`;
@@ -1161,29 +855,29 @@
       if (appState.activeCategory === 'all') {
         const sections = [
           {
-            title: 'JILI / PG Slot Games — Featured',
-            subtitle: 'Super Ace Deluxe is live & playable right inside this lobby',
+            title: 'Featured slots',
+            subtitle: 'Card cascades, wild symbols and bonus rounds',
             icon: 'fa-solid fa-gem text-sky-400',
             catId: 'slots',
             games: GAMES.filter(g => g.category === 'slots')
           },
           {
-            title: 'Pinoy Live Exclusives',
-            subtitle: 'Authentic Philippine perya live tables with instant PHP payouts',
+            title: 'Perya Exclusives',
+            subtitle: 'Local carnival games with demo credits',
             icon: 'fa-solid fa-dice text-crimson',
             catId: 'pinoy-live',
             games: GAMES.filter(g => g.category === 'pinoy-live')
           },
           {
             title: 'Progressive Slot Machines',
-            subtitle: 'Linked multi-million PHP jackpot pools ticking in real time',
+            subtitle: 'Try four different bonus boards',
             icon: 'fa-solid fa-coins text-gold',
             catId: 'progressive',
             games: GAMES.filter(g => g.category === 'progressive')
           },
           {
-            title: 'EVO Live Tables',
-            subtitle: '24/7 HD live dealers for Roulette, Crazy Time, Baccarat & Blackjack',
+            title: 'Table games',
+            subtitle: 'Simulated tables for practice',
             icon: 'fa-solid fa-video text-emerald',
             catId: 'live-casino',
             games: GAMES.filter(g => g.category === 'live-casino')
@@ -1245,6 +939,7 @@
       document.getElementById('vipView').classList.toggle('hidden', catId !== 'vip');
 
       renderNavigation();
+      if (catId === 'vip') renderActivity();
       if (catId !== 'promotions' && catId !== 'vip') renderLobbyGames();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1273,7 +968,7 @@
         appState.favorites.add(gameId);
         showToast('Added to Favorites ❤️');
       }
-      renderLobbyGames();
+      savePrefs(); renderLobbyGames(); renderActivity();
     }
 
     function toggleSidebar() {
@@ -1293,26 +988,28 @@
         iframe.contentWindow.postMessage({
           type,
           mode,
-          balance: balanceToSend,
+          balance: mode === 'demo' ? 10000 : balanceToSend,
           gameId: appState.currentGame ? appState.currentGame.id : null
-        }, '*');
+        }, location.origin === 'null' ? '*' : location.origin);
       } catch (e) {}
     }
 
     function updateBalanceUI() {
       appState.balance = Math.max(0, Number(appState.balance.toFixed(2)));
-      persistBalance(appState.balance);
+      if (!player) persistBalance(appState.balance);
       const formatted = formatPHP(appState.balance);
       document.getElementById('headerBalanceText').textContent = formatted;
       document.getElementById('cashierBalanceDisplay').textContent = formatted;
-      document.getElementById('gmBalance').textContent = formatted;
+      document.getElementById('gmBalance').textContent = appState.currentGameLaunch?.mode === 'DEMO' ? 'Practice' : formatted;
     }
 
     window.addEventListener('storage', (event) => {
-      if (!event || event.key !== WALLET_STORAGE_KEY) return;
+      if (!player && event.key === 'rp.guest') { restore(null); return; }
+      if (player || !event || event.key !== WALLET_STORAGE_KEY) return;
       const next = parseFloat(event.newValue);
       if (Number.isFinite(next) && next >= 0 && next !== appState.balance) {
         appState.balance = Number(next.toFixed(2));
+        guest.balance = Math.round(next*100);
         updateBalanceUI();
         pushWalletToIframe('ROYALPLUS_WALLET_UPDATE');
       }
@@ -1322,7 +1019,8 @@
     window.addEventListener('message', (event) => {
       const iframe = document.getElementById('playable-game-frame');
       if (!event || !event.data || typeof event.data !== 'object') return;
-      if (iframe && event.source !== iframe.contentWindow) return;
+      if (event.data.gameId !== appState.currentGame?.id) return;
+      if (!iframe || event.source !== iframe.contentWindow || event.origin !== location.origin || !appState.currentGame) return;
 
       if (event.data.type === 'ROYALPLUS_GAME_READY') {
         pushWalletToIframe('ROYALPLUS_INIT');
@@ -1332,8 +1030,8 @@
       if (event.data.type === 'ROYALPLUS_BALANCE_SYNC' && Number.isFinite(event.data.balance)) {
         if (appState.currentGameLaunch && appState.currentGameLaunch.mode === 'PLAY') {
           const prev = appState.balance;
-          appState.balance = Math.max(0, Number(event.data.balance.toFixed(2)));
-          updateBalanceUI();
+          const delta = Math.round((event.data.balance - prev)*100);
+          if (delta) recordCredits('play',delta,appState.currentGame.id);
           if (appState.balance > prev) {
             const pill = document.getElementById('headerWalletContainer');
             if (pill) {
@@ -1352,7 +1050,7 @@
     function buildEmbedUrl(baseUrl, mode) {
       const sep = baseUrl.includes('?') ? '&' : '?';
       const bal = Number(appState.balance.toFixed(2));
-      return `${baseUrl}${sep}mode=${encodeURIComponent(mode)}&balance=${encodeURIComponent(bal)}`;
+      return gameURL(baseUrl, sep, mode, bal);
     }
 
     function openGameModal(gameId, mode = 'real') {
@@ -1361,12 +1059,14 @@
         showToast('This game is currently unavailable.', 'error');
         return;
       }
+      if (!canPlay()) return;
+      rememberGame(game.id);
       appState.currentGame = game;
       appState.currentGameLaunch = { mode: mode === 'real' ? 'PLAY' : 'DEMO' };
 
       // Update Modal Header
       document.getElementById('gmTitle').textContent = game.title;
-      document.getElementById('gmProvider').textContent = `Provider: ${game.provider} • RTP ${game.rtp}`;
+      document.getElementById('gmProvider').textContent = `Provider: ${game.provider} • Demo`;
 
       const badge = document.getElementById('gmModeBadge');
       badge.textContent = mode === 'real' ? 'PLAY' : 'DEMO';
@@ -1378,9 +1078,11 @@
       const loader = document.getElementById('gmLoadingOverlay');
       const loadText = document.getElementById('gmLoadingText');
       loader.classList.remove('hidden');
-      if (loadText) loadText.textContent = `Loading ${game.title}...`;
+      if (loadText) loadText.textContent = 'Loading ' + game.title + '…';
+      watchLoad(iframe,loader);
       iframe.title = game.title;
       iframe.onload = () => {
+        clearTimeout(loadTimer);
         loader.classList.add('hidden');
         pushWalletToIframe('ROYALPLUS_INIT');
       };
@@ -1403,6 +1105,7 @@
       if (appState.currentGame && appState.currentGame.playableUrl) {
         const mode = appState.currentGameLaunch && appState.currentGameLaunch.mode === 'DEMO' ? 'demo' : 'real';
         loader.classList.remove('hidden');
+        watchLoad(iframe,loader);
         iframe.src = buildEmbedUrl(appState.currentGame.playableUrl, mode);
         showToast(`Reloading ${appState.currentGame.title}...`);
       }
@@ -1421,7 +1124,11 @@
 
     function closeGameModal() {
       document.getElementById('gameLaunchModal').classList.add('hidden');
-      document.getElementById('playable-game-frame').src = '';
+      const frame = document.getElementById('playable-game-frame');
+      frame.onload = null;
+      frame.removeAttribute('src');
+      appState.currentGame = appState.currentGameLaunch = null;
+      clearTimeout(loadTimer);
     }
 
 
@@ -1438,7 +1145,7 @@
 
     function switchCashierTab(tab) {
       appState.cashierTab = tab;
-      const depBtn = document.getElementById('tabDeposit');
+      const depBtn = document.getElementById('tabCredits');
       const witBtn = document.getElementById('tabWithdraw');
       const submitBtn = document.getElementById('cashierSubmitBtn');
 
@@ -1446,84 +1153,18 @@
         depBtn.className = 'py-2 rounded-xl text-xs font-bold bg-emerald text-white transition';
         witBtn.className = 'py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition';
         submitBtn.className = 'w-full py-3 rounded-xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-sm shadow-lg shadow-emerald/20 transition';
-        submitBtn.textContent = `Confirm Instant Deposit (${appState.selectedPaymentMethod})`;
+        submitBtn.textContent = 'Add demo credits';
       } else {
         witBtn.className = 'py-2 rounded-xl text-xs font-bold gold-gradient-bg text-obsidian transition';
         depBtn.className = 'py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition';
         submitBtn.className = 'w-full py-3 rounded-xl gold-gradient-bg text-obsidian font-extrabold text-sm shadow-lg shadow-gold/20 transition';
-        submitBtn.textContent = `Request Instant Withdrawal (${appState.selectedPaymentMethod})`;
+        submitBtn.textContent = 'Remove demo credits';
       }
     }
 
-    function selectPaymentMethod(method, btnEl) {
-      appState.selectedPaymentMethod = method;
-      document.querySelectorAll('.pm-btn').forEach(b => {
-        b.className = 'pm-btn py-2.5 px-2 rounded-xl border border-borderline bg-card text-slate-300 text-xs font-bold hover:border-slate-500 transition';
-      });
-      btnEl.className = 'pm-btn py-2.5 px-2 rounded-xl border border-gold bg-gold/10 text-white text-xs font-bold transition';
-      switchCashierTab(appState.cashierTab);
-    }
 
     function setCashierAmount(val) { document.getElementById('cashierAmountInput').value = val; }
 
-    function processCashierTransaction() {
-      const amount = parseFloat(document.getElementById('cashierAmountInput').value);
-      if (isNaN(amount) || amount < 100) {
-        showToast('Minimum transaction amount is ₱100.00', 'error');
-        return;
-      }
-      if (appState.cashierTab === 'deposit') {
-        appState.balance += amount;
-        showToast(`Deposited ${formatPHP(amount)} via ${appState.selectedPaymentMethod}!`);
-      } else {
-        if (amount > appState.balance) {
-          showToast('Insufficient wallet balance for withdrawal.', 'error');
-          return;
-        }
-        appState.balance -= amount;
-        showToast(`Withdrawal of ${formatPHP(amount)} to ${appState.selectedPaymentMethod} submitted!`);
-      }
-      updateBalanceUI();
-      pushWalletToIframe('ROYALPLUS_WALLET_UPDATE');
-      closeCashierModal();
-    }
-
-    function openAuthModal(tab = 'login') {
-      switchAuthTab(tab);
-      document.getElementById('authModal').classList.remove('hidden');
-    }
-
-    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-
-    function switchAuthTab(tab) {
-      appState.authTab = tab;
-      document.getElementById('authModalTitle').textContent = tab === 'login' ? 'Member Login' : 'Create PH Account';
-      document.getElementById('authSubmitBtn').textContent = tab === 'login' ? 'Sign In to Lobby' : 'Register & Claim Bonus';
-      document.getElementById('tabLogin').className = tab === 'login'
-        ? 'py-2 rounded-xl text-xs font-bold gold-gradient-bg text-obsidian transition'
-        : 'py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition';
-      document.getElementById('tabRegister').className = tab === 'register'
-        ? 'py-2 rounded-xl text-xs font-bold gold-gradient-bg text-obsidian transition'
-        : 'py-2 rounded-xl text-xs font-bold bg-card text-slate-400 hover:text-white transition';
-    }
-
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      appState.isLoggedIn = true;
-      document.getElementById('headerLoggedOutBtns').classList.add('hidden');
-      document.getElementById('headerUserMenu').classList.remove('hidden');
-      closeAuthModal();
-      showToast(appState.authTab === 'login' ? 'Welcome back, JuanDelaCruz!' : 'Account created! Welcome to RoyalPlus PH.');
-    }
-
-    function logoutDemo() {
-      appState.isLoggedIn = false;
-      document.getElementById('headerLoggedOutBtns').classList.remove('hidden');
-      document.getElementById('headerUserMenu').classList.add('hidden');
-      showToast('Signed out of demo account.');
-    }
-
-    function toggleSupportDrawer() { document.getElementById('supportDrawer').classList.toggle('hidden'); }
 
     function escapeHTML(str) {
       return String(str).replace(/[&<>"']/g, ch => ({
@@ -1531,28 +1172,10 @@
       }[ch]));
     }
 
-    function sendQuickSupport(topic) {
-      const box = document.getElementById('supportMessages');
-      const safeTopic = escapeHTML(topic);
-      box.innerHTML += `<div class="bg-gold/15 border border-gold/30 rounded-xl rounded-tr-none p-2.5 text-gold-light ml-6">${safeTopic}</div>`;
-      setTimeout(() => {
-        box.innerHTML += `<div class="bg-card border border-borderline rounded-xl rounded-tl-none p-2.5 text-slate-200 mr-4">Thanks for asking about <strong>${safeTopic}</strong>. You can play all ${playableCount} games directly in the lobby.</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 350);
-      box.scrollTop = box.scrollHeight;
-    }
 
-    function handleSupportSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('supportInput');
-      const msg = input.value.trim();
-      if (!msg) return;
-      input.value = '';
-      sendQuickSupport(msg);
-    }
 
     /* =======================================================================
-       9. HERO CAROUSEL & LIVE TICKING JACKPOT ENGINE
+       9. HERO CAROUSEL
     ======================================================================= */
     function goToSlide(index) {
       const slides = document.querySelectorAll('.hero-slide');
@@ -1560,6 +1183,7 @@
       appState.activeSlide = (index + slides.length) % slides.length;
 
       slides.forEach((s, i) => {
+        s.inert = i !== appState.activeSlide;
         s.classList.toggle('opacity-100', i === appState.activeSlide);
         s.classList.toggle('opacity-0', i !== appState.activeSlide);
         s.classList.toggle('pointer-events-none', i !== appState.activeSlide);
@@ -1573,21 +1197,6 @@
 
     function changeSlide(dir) { goToSlide(appState.activeSlide + dir); }
 
-    function startLiveJackpotTickers() {
-      setInterval(() => {
-        appState.grandJackpot += Math.random() * 1.85 + 0.15;
-        const grandEl = document.getElementById('grandJackpotCounter');
-        if (grandEl) grandEl.textContent = formatPHP(appState.grandJackpot);
-
-        GAMES.forEach(g => {
-          if (g.jackpot) {
-            g.jackpot += Math.random() * 0.45 + 0.05;
-            const el = document.getElementById(`jp-${g.id}`);
-            if (el) el.textContent = formatPHP(g.jackpot);
-          }
-        });
-      }, 160);
-    }
 
     /* =======================================================================
        10. TOAST HELPER & INITIALIZATION
@@ -1598,8 +1207,8 @@
       const borderClass = type === 'error' ? 'border-crimson/50 text-rose-200' : 'border-gold/40 text-slate-100';
       const iconClass = type === 'error' ? 'fa-circle-exclamation text-crimson' : 'fa-circle-check text-emerald';
 
-      toast.className = `pointer-events-auto bg-slatebase/95 backdrop-blur-md border ${borderClass} px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300`;
-      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+      toast.className = `pointer-events-none bg-slatebase/95 backdrop-blur-md border ${borderClass} px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHTML(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1608,57 +1217,38 @@
       }, 2800);
     }
 
-    function startLiveWinnerTicker() {
-      const feed = [
-        { user: '0917***842', amt: '₱184,500', game: 'Super Ace' },
-        { user: '0998***319', amt: '₱92,400',  game: 'Lightning Roulette' },
-        { user: '0927***605', amt: '₱64,000',  game: 'Color Game' },
-        { user: '0915***118', amt: '₱245,800', game: 'Bao Zhu Zhao Fu' },
-        { user: '0966***774', amt: '₱128,000', game: 'Crazy Time' },
-        { user: '0905***492', amt: '₱51,250',  game: 'Fortune Tiger' },
-        { user: '0919***903', amt: '₱78,900',  game: 'Super Sic Bo' }
-      ];
-      let idx = 0;
-      setInterval(() => {
-        idx = (idx + 1) % feed.length;
-        const item = feed[idx];
-        const strip = document.getElementById('liveWinnerStrip');
-        const txt = document.getElementById('liveWinnerText');
-        const gm = document.getElementById('liveWinnerGame');
-        if (!strip || !txt || !gm) return;
-        txt.innerHTML = `${item.user} won <strong class="text-emerald font-mono">${item.amt}</strong>`;
-        gm.textContent = item.game;
-        strip.classList.remove('winner-swap');
-        void strip.offsetWidth;
-        strip.classList.add('winner-swap');
-      }, 3800);
-    }
+
 
     window.addEventListener('DOMContentLoaded', () => {
       renderNavigation();
       renderLobbyGames();
       updateBalanceUI();
-      startLiveJackpotTickers();
-      startLiveWinnerTicker();
-      setInterval(() => changeSlide(1), 6500);
+      initDemo();
+      goToSlide(0);
+      setInterval(() => {
+        if (!document.hidden && !appState.currentGame && !panel.open && !document.body.classList.contains('quiet') &&
+            !document.querySelector('.lobby-feature:is(:hover,:focus-within)')) changeSlide(1);
+      }, 6500);
 
       // Escape key & backdrop click dismissal for modals
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (document.querySelector('dialog[open]')) return;
           closeGameModal();
           closeCashierModal();
-          closeAuthModal();
+
         }
       });
       [
         ['gameLaunchModal', closeGameModal],
         ['cashierModal', closeCashierModal],
-        ['authModal', closeAuthModal]
+
       ].forEach(([id, fn]) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', (e) => { if (e.target === el) fn(); });
       });
     });
   </script>
+  <script src="./app.js"></script>
 </body>
 </html>

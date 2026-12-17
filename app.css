@@ -1,0 +1,391 @@
+#hub {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(94vw, 490px);
+  max-height: 86dvh;
+  overflow: auto;
+  background: #111c30;
+  color: #ecf1fa;
+  border: 1px solid #374665;
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 24px 100px #0009;
+  font-size: 14px;
+  color-scheme: dark;
+}
+#hub::backdrop {
+  background: #030815cf;
+  backdrop-filter: blur(6px);
+}
+.panel-head,
+.entry,
+.links,
+.identity,
+.avatars,
+.profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-head,
+.entry,
+.avatars {
+  justify-content: space-between;
+}
+.panel-head h2,
+#library h3 {
+  font-size: 19px;
+  font-weight: 800;
+}
+.links {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#hubContent,
+#hub form,
+.activity {
+  display: grid;
+  gap: 14px;
+}
+#hubContent,
+#hub form,
+details,
+.identity {
+  margin-top: 14px;
+}
+#hub p,
+.entry small,
+.activity p,
+#activityLabel,
+#library p {
+  font-size: 12px;
+  color: #acbcd2;
+  line-height: 1.65;
+}
+#hub button,
+.links button,
+.activity button,
+.profile-btn,
+.pick {
+  font-weight: 700;
+  color: #f9c558;
+  border-radius: 10px;
+  background: #1a2940;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+#hub button:hover,
+.links button:hover,
+.activity button:hover,
+.profile-btn:hover,
+.pick:hover {
+  background: #293956;
+}
+#hub .panel-head button {
+  font-size: 22px;
+  padding: 2px 12px;
+}
+#hub form button:not([type]) {
+  background: #f5b942;
+  color: #121c30;
+  padding: 12px;
+}
+#hub input:not([type='checkbox']),
+#hub select,
+#hub textarea {
+  width: 100%;
+  background: #081121;
+  border: 1px solid #334465;
+  border-radius: 10px;
+  padding: 11px;
+  margin-top: 5px;
+  font-size: 16px;
+}
+#hub input[type='checkbox'] {
+  accent-color: #f5b942;
+}
+#hub output,
+#hub code,
+.eyebrow,
+summary {
+  color: #fac65a;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+#hubError {
+  color: #ffa8a8;
+  margin-top: 10px;
+}
+#hub summary {
+  cursor: pointer;
+}
+.entry {
+  padding: 10px 0;
+  border-bottom: 1px solid #879dcc24;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.entry strong {
+  text-align: right;
+  color: #f7ce77;
+  font-weight: 600;
+}
+.entry small {
+  display: block;
+  font-size: 10px;
+}
+.identity img {
+  width: 66px;
+  border-radius: 14px;
+}
+.identity strong,
+.activity > strong {
+  display: block;
+  font-size: 25px;
+  color: #ffda83;
+  font-variant-numeric: tabular-nums;
+}
+#hub .avatars button {
+  padding: 0;
+  overflow: hidden;
+}
+.avatars img {
+  max-width: 100%;
+  width: 50px;
+}
+.activity {
+  gap: 5px;
+  height: 100%;
+  align-content: space-between;
+}
+.activity button {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+.eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.profile-btn {
+  padding: 4px 9px 4px 4px;
+}
+.profile-btn img {
+  width: 32px;
+  border-radius: 8px;
+}
+.profile-btn span {
+  max-width: 86px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-cover {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.game-card:hover .game-cover {
+  transform: scale(1.05);
+}
+.pick img {
+  width: 100%;
+  border-radius: 9px;
+  margin-bottom: 10px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(145px, 42%), 1fr));
+  gap: 13px;
+  margin: 15px 0 25px;
+}
+#toastContainer,
+#toastContainer * {
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  body > header {
+    padding-inline: 8px !important;
+    gap: 4px !important;
+  }
+  body > header > div:last-child {
+    gap: 5px !important;
+  }
+  #headerWalletContainer {
+    gap: 5px;
+    padding-left: 6px;
+  }
+  .profile-btn {
+    padding: 3px;
+  }
+  .profile-btn span {
+    display: none;
+  }
+  #gameLaunchModal > div {
+    height: 96dvh;
+  }
+  #gameLaunchModal > div > div:first-child {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 8px;
+  }
+  #gmProvider {
+    max-width: 32vw;
+  }
+  #gmModeBadge {
+    display: none;
+  }
+  #gmFullscreenBtn,
+  #gmReloadBtn {
+    width: 38px;
+    height: 38px;
+  }
+  .avatars {
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  body > header > div:first-child button:last-child > div:last-child {
+    display: none;
+  }
+}
+.quiet * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Keep slide actions clear of the carousel controls at narrow widths. */
+.hero-slide {
+  isolation: isolate;
+}
+.hero-slide::after {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44%;
+  background: center/cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 75%);
+  opacity: 0.8;
+}
+.hero-slide:nth-child(2)::after {
+  background-image: url(./games/assets/covers/color-game.webp);
+}
+.hero-slide:nth-child(3)::after {
+  background-image: url(./games/assets/covers/speed-baccarat.webp);
+}
+.hero-slide > div:nth-child(2) {
+  max-width: 70%;
+}
+#heroSlidesContainer {
+  min-height: 262px;
+}
+.hero-slide > div:last-child button {
+  padding: 10px 14px;
+}
+.hero-slide > div:last-child {
+  gap: 8px;
+}
+#heroSlidesContainer + .absolute {
+  right: 12px;
+  bottom: 12px;
+}
+@media (min-width: 820px) and (max-width: 1279px) {
+  .lobby-feature {
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 32%) !important;
+  }
+}
+@media (max-width: 730px), (min-width: 820px) and (max-width: 1150px) {
+  .hero-slide {
+    padding: 16px 14px 46px !important;
+  }
+  #heroSlidesContainer {
+    min-height: 252px;
+  }
+  .hero-slide h1,
+  .hero-slide h2 {
+    font-size: 22px;
+    line-height: 1.14;
+  }
+  .hero-slide > div:nth-child(2) {
+    max-width: 95%;
+  }
+  .hero-slide > div:first-child > span:nth-child(2) {
+    display: none;
+  }
+  .hero-slide > div:last-child button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .hero-slide::after {
+    opacity: 0.25;
+  }
+}
+@media (max-width: 640px) {
+  .activity {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  .activity > div:first-child,
+  .activity .links {
+    grid-column: 1/-1;
+  }
+  .activity #activityLines {
+    display: none;
+  }
+  .activity > strong {
+    font-size: 19px;
+  }
+  .activity #activityLabel {
+    text-align: right;
+    max-width: 140px;
+  }
+  .activity .links {
+    justify-content: space-between;
+  }
+  #accountBtn span {
+    display: inline;
+    font-size: 11px;
+    max-width: 42px;
+  }
+  #accountBtn {
+    gap: 4px;
+    padding-right: 6px;
+  }
+  #accountBtn img {
+    width: 24px;
+  }
+  body > button[onclick='toggleSupportDrawer()'] {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #accountBtn span {
+    display: none;
+  }
+  #heroSlidesContainer {
+    min-height: 270px;
+  }
+}
+#hub button:focus-visible,
+button:focus-visible {
+  outline: 2px solid #ffe192;
+  outline-offset: 2px;
+}
+#hub input[type='checkbox'] {
+  margin-right: 6px;
+}
+#hub:not([open]) {
+  display: none;
+}
