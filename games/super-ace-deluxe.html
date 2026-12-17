@@ -49,13 +49,15 @@
 
     /* Card tile visuals */
     .reel-frame {
-      background: linear-gradient(180deg, #0d1624 0%, #09101a 100%);
-      border: 2px solid rgba(245, 185, 66, 0.45);
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 185, 66, 0.12);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(245, 185, 66, 0.08), transparent 65%),
+        linear-gradient(180deg, #0d1624 0%, #09101a 100%);
+      border: 2px solid rgba(245, 185, 66, 0.5);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 185, 66, 0.14);
     }
     .reel-frame.freespin-mode {
-      border-color: rgba(16, 185, 129, 0.85);
-      box-shadow: inset 0 0 46px rgba(16, 185, 129, 0.24), 0 0 48px rgba(16, 185, 129, 0.35);
+      border-color: rgba(251, 146, 60, 0.9);
+      box-shadow: inset 0 0 46px rgba(249, 115, 22, 0.24), 0 0 48px rgba(245, 158, 11, 0.38);
     }
     .reel-frame.anticipation-glow {
       border-color: #fde047;
@@ -63,81 +65,121 @@
     }
     .reel-frame.combo-hot {
       border-color: #fb923c;
-      box-shadow: inset 0 0 48px rgba(249, 115, 22, 0.25), 0 0 54px rgba(245, 185, 66, 0.5);
+      box-shadow: inset 0 0 48px rgba(249, 115, 22, 0.28), 0 0 54px rgba(245, 185, 66, 0.52);
     }
 
     @keyframes col-slam {
-      0% { transform: translateY(-48px) scale(0.92); opacity: 0.2; }
-      65% { transform: translateY(7px) scale(1.03); opacity: 1; }
+      0% { transform: translateY(-44px) scale(0.92); opacity: 0.2; }
+      65% { transform: translateY(6px) scale(1.03); opacity: 1; }
       85% { transform: translateY(-2px) scale(0.99); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .anim-slam { animation: col-slam 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-slam { animation: col-slam 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes scatter-pulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.8); }
-      50% { transform: scale(1.09); box-shadow: 0 0 34px rgba(254, 240, 138, 1); }
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)); }
+      50% { transform: scale(1.09); filter: drop-shadow(0 0 22px rgba(254, 240, 138, 1)); }
     }
     .anim-scatter { animation: scatter-pulse 0.55s ease-in-out infinite; z-index: 12; }
 
     .card-tile {
       position: relative;
-      border-radius: 10px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(165deg, #ffffff 0%, #e5ebf4 100%);
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      padding: 1px;
+      border-radius: 10px;
+      background: rgba(8, 13, 20, 0.42);
+      transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+      overflow: visible;
+    }
+    .card-tile .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
     }
     .card-tile.golden {
-      background: linear-gradient(155deg, #fff6b7 0%, #f5b942 48%, #c68818 100%);
-      border: 2px solid #fef08a;
-      box-shadow: 0 0 16px rgba(245, 185, 66, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.5);
+      filter: drop-shadow(0 0 10px rgba(245, 185, 66, 0.55));
     }
-    .card-tile.golden::after {
+    .card-tile.golden .golden-sheen {
+      position: absolute;
+      inset: 3%;
+      border-radius: 8px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .card-tile.golden .golden-sheen::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.5) 50%, transparent 80%);
-      transform: translateX(-120%);
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 250, 205, 0.55) 50%, transparent 80%);
+      transform: translateX(-130%);
       animation: card-sheen 2.4s infinite;
+    }
+    .golden-suit-card {
+      position: relative;
+      height: 98%;
+      aspect-ratio: 242 / 332;
+      max-width: 100%;
+      border-radius: 9px;
+      background:
+        radial-gradient(circle at 50% 42%, #fff3b0 0%, #eab308 52%, #9a6700 100%);
+      border: 2.5px solid #fef08a;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(146, 64, 14, 0.65),
+        inset 0 0 14px rgba(255, 247, 194, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .golden-suit-card .suit-main {
+      width: 62%;
+      height: 62%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 5px rgba(92, 45, 0, 0.6));
       pointer-events: none;
     }
+    .golden-suit-card .suit-pip {
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(92, 45, 0, 0.65));
+      pointer-events: none;
+    }
+    .golden-suit-card .suit-pip.tl { top: 6%; left: 7%; }
+    .golden-suit-card .suit-pip.br { bottom: 6%; right: 7%; transform: rotate(180deg); }
+
     .card-tile.joker-little {
-      background: linear-gradient(155deg, #2563eb 0%, #1e1b4b 55%, #0ea5e9 100%);
-      border: 2px solid #7dd3fc;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
-      color: #fff;
+      filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.65));
     }
     .card-tile.joker-big {
-      background: linear-gradient(155deg, #f59e0b 0%, #b91c1c 50%, #facc15 100%);
-      border: 2px solid #fef08a;
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
-      color: #fff;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.85));
     }
     .card-tile.scatter {
-      background: radial-gradient(circle at 50% 35%, #fef08a 0%, #d97706 55%, #7c2d12 100%);
-      border: 2px solid #fde047;
-      box-shadow: 0 0 20px rgba(245, 185, 66, 0.75);
-      color: #fff;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.8));
     }
 
     @keyframes card-sheen {
-      0% { transform: translateX(-120%); }
+      0% { transform: translateX(-130%); }
       45%, 100% { transform: translateX(160%); }
     }
     @keyframes tile-drop {
-      0% { transform: translateY(-42px) scale(0.92); opacity: 0; }
+      0% { transform: translateY(-40px) scale(0.92); opacity: 0; }
       70% { transform: translateY(4px) scale(1.02); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
     @keyframes tile-win-pulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 2px #fde047, 0 0 24px rgba(250, 204, 21, 0.9); }
-      50% { transform: scale(1.07); box-shadow: 0 0 0 4px #ffffff, 0 0 34px rgba(16, 185, 129, 0.95); }
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px #fde047) brightness(1.08); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 22px #fef08a) brightness(1.22); }
     }
     @keyframes tile-pop {
       0% { transform: scale(1.08); opacity: 1; }
@@ -145,50 +187,76 @@
     }
     @keyframes joker-flip {
       0% { transform: rotateY(0deg) scale(1); }
-      50% { transform: rotateY(90deg) scale(1.15); }
-      100% { transform: rotateY(0deg) scale(1.04); }
+      50% { transform: rotateY(90deg) scale(1.16); filter: brightness(1.35); }
+      100% { transform: rotateY(0deg) scale(1.05); }
     }
     @keyframes reel-blur {
-      0%, 100% { transform: translateY(0); filter: blur(0px); }
-      50% { transform: translateY(8px); filter: blur(2.5px); }
+      0%, 100% { transform: translateY(0); filter: blur(0.6px); }
+      50% { transform: translateY(8px); filter: blur(2.6px); }
+    }
+    @keyframes spin-coin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .anim-drop { animation: tile-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-win { animation: tile-win-pulse 0.45s ease-in-out infinite; z-index: 10; }
     .anim-pop { animation: tile-pop 0.28s ease-in forwards; }
-    .anim-flip { animation: joker-flip 0.48s ease-in-out; }
+    .anim-flip { animation: joker-flip 0.45s ease-in-out; z-index: 11; }
     .anim-spin { animation: reel-blur 0.14s linear infinite; }
 
-    .mult-pill {
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    .mult-badge {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
+      opacity: 0.42;
+      filter: saturate(0.55) brightness(0.8);
+      transform: scale(0.9);
     }
-    .mult-pill.active {
-      background: linear-gradient(135deg, #fde047 0%, #f5b942 100%);
-      color: #0b0f17;
-      transform: scale(1.12);
-      box-shadow: 0 0 20px rgba(245, 185, 66, 0.7);
-      border-color: #fff7c2;
-    }
-    .mult-pill.fs-active {
-      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-      color: #052e16;
+    .mult-badge.active {
+      opacity: 1;
       transform: scale(1.14);
-      box-shadow: 0 0 22px rgba(16, 185, 129, 0.8);
-      border-color: #a7f3d0;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)) brightness(1.1);
+    }
+    .mult-badge.fs-active {
+      opacity: 1;
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.95)) brightness(1.12);
+    }
+
+    .img-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+    }
+    .img-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      filter: brightness(1.1) drop-shadow(0 0 12px rgba(245, 185, 66, 0.55));
+    }
+    .img-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .img-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+    .spin-coin-btn.is-spinning img {
+      animation: spin-coin 0.85s linear infinite;
     }
   </style>
 </head>
 <body>
   <!-- TOP HUD BAR -->
-  <header class="shrink-0 px-3 sm:px-5 py-2 bg-[#0d1421]/95 border-b border-[#243044] flex items-center justify-between gap-2">
+  <header class="shrink-0 px-3 sm:px-5 py-1.5 bg-[#0d1421]/95 border-b border-[#243044] flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg gold-btn flex items-center justify-center font-black text-base shadow">A♠</div>
+      <img src="./assets/super-ace-deluxe/logo-super-ace.png" alt="Super Ace Deluxe" class="h-10 sm:h-11 w-auto object-contain drop-shadow-[0_2px_8px_rgba(245,185,66,0.45)] shrink-0" />
       <div class="truncate">
         <div class="flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-black tracking-tight text-white">SUPER ACE <span class="gold-text">DELUXE</span></h1>
           <span id="modeTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">PLAY</span>
         </div>
-        <div class="text-[10px] text-slate-400">1,024 Ways • Golden Card → Joker • Up to x20 Combo</div>
+        <div class="text-[10px] text-slate-400">1,024 Ways • Golden Card → Joker • Up to x10 Combo</div>
       </div>
     </div>
 
@@ -196,9 +264,9 @@
       <button id="demoRefillBtn" onclick="refillDemo()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">
         +₱50k Demo
       </button>
-      <button onclick="openBuyBonus()" id="buyBonusBtn"
-        class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition flex items-center gap-1">
-        <i class="fa-solid fa-bolt"></i> <span class="hidden sm:inline">Buy Free Spins</span>
+      <button onclick="openBuyBonus()" id="buyBonusBtn" aria-label="Buy Free Spins" title="Buy Free Spins (32x Bet)"
+        class="img-btn flex items-center justify-center">
+        <img src="./assets/super-ace-deluxe/btn-buy-bonus.png" alt="Buy Bonus" class="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_2px_8px_rgba(245,158,11,0.45)]" />
       </button>
       <button onclick="togglePaytable()" aria-label="Paytable and rules"
         class="w-8 h-8 rounded-lg bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 hover:text-amber-300 flex items-center justify-center transition">
@@ -212,17 +280,17 @@
   </header>
 
   <!-- MAIN SLOT STAGE -->
-  <main class="flex-1 min-h-0 flex flex-col items-center justify-between px-2.5 sm:px-5 py-2.5 gap-2 max-w-4xl w-full mx-auto">
+  <main class="flex-1 min-h-0 flex flex-col items-center justify-between px-2.5 sm:px-5 py-2 gap-2 max-w-4xl w-full mx-auto">
 
     <!-- COMBO MULTIPLIER RAIL + FREE SPINS COUNTER -->
     <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#111927]/90 border border-[#243044] rounded-xl px-3 py-1.5">
-      <div class="flex items-center gap-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Combo Multiplier</span>
-        <div id="multiplierRail" class="flex items-center gap-1.5"></div>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Combo</span>
+        <div id="multiplierRail" class="flex items-center gap-1.5 sm:gap-2"></div>
       </div>
-      <div id="freeSpinBanner" class="hidden items-center gap-2 px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">
-        <i class="fa-solid fa-fire text-amber-300"></i>
-        <span>FREE SPINS LEFT: <strong id="freeSpinCount" class="mono text-white">0</strong></span>
+      <div id="freeSpinBanner" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-xs font-extrabold">
+        <img src="./assets/super-ace-deluxe/badge-free-game.png" alt="Free Game" class="h-7 w-auto object-contain drop-shadow" />
+        <span>LEFT: <strong id="freeSpinCount" class="mono text-white text-sm">0</strong></span>
       </div>
       <div id="cascadeInfo" class="text-[11px] font-semibold text-amber-300/90">
         Ready — Hit 3+ matching reels left-to-right!
@@ -230,21 +298,22 @@
     </div>
 
     <!-- 5x4 REEL MATRIX -->
-    <div id="reelFrame" class="reel-frame relative w-full flex-1 min-h-[260px] max-h-[470px] rounded-2xl p-2 sm:p-3 flex flex-col justify-center">
-      <div id="reelGrid" class="grid grid-cols-5 grid-rows-4 gap-1.5 sm:gap-2.5 w-full h-full"></div>
+    <div id="reelFrame" class="reel-frame relative w-full max-w-[580px] flex-1 min-h-[260px] max-h-[530px] rounded-2xl p-2 sm:p-3 flex items-center justify-center">
+      <div id="reelGrid" class="grid grid-cols-5 grid-rows-4 gap-1.5 sm:gap-2 w-full h-full"></div>
 
       <!-- WIN BANNER OVERLAY -->
-      <div id="bigWinOverlay" class="hidden pointer-events-none absolute inset-0 z-30 bg-black/65 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-center p-4">
-        <div id="bigWinTier" class="text-2xl sm:text-4xl font-black tracking-wider gold-text drop-shadow-lg uppercase">BIG WIN!</div>
-        <div id="bigWinAmount" class="mono text-3xl sm:text-5xl font-black text-white mt-1 drop-shadow-lg">₱0.00</div>
-        <div id="bigWinSub" class="text-xs sm:text-sm font-bold text-emerald-300 mt-1"></div>
+      <div id="bigWinOverlay" class="hidden pointer-events-none absolute inset-0 z-30 bg-black/70 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center text-center p-4">
+        <img id="bigWinArt" src="./assets/super-ace-deluxe/banner-big-win.png" alt="Big Win" class="h-24 sm:h-32 w-auto object-contain drop-shadow-[0_6px_22px_rgba(250,204,21,0.75)] mb-1" />
+        <div id="bigWinTier" class="text-lg sm:text-2xl font-black tracking-wider gold-text drop-shadow-lg uppercase">BIG WIN!</div>
+        <div id="bigWinAmount" class="mono text-3xl sm:text-5xl font-black text-white mt-0.5 drop-shadow-lg">₱0.00</div>
+        <div id="bigWinSub" class="text-xs sm:text-sm font-bold text-amber-200 mt-1"></div>
       </div>
     </div>
 
     <!-- BOTTOM CONTROL DECK -->
-    <section class="w-full bg-[#111927]/95 border border-[#243044] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <section class="w-full bg-[#111927]/95 border border-[#243044] rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Balance & Win Readouts -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-[210px]">
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-[200px]">
         <div class="bg-[#080d14] border border-[#243044] rounded-xl px-3 py-1.5 flex-1">
           <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Balance</div>
           <div id="balanceDisplay" class="mono text-sm sm:text-base font-extrabold text-amber-300">₱10,000.00</div>
@@ -275,10 +344,9 @@
           class="px-3 py-2.5 rounded-xl bg-[#161f2e] hover:bg-[#1e293b] border border-[#243044] text-slate-300 text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-arrows-rotate"></i> <span id="autoLabel">Auto</span>
         </button>
-        <button id="spinBtn" onclick="handleSpinClick()"
-          class="gold-btn px-6 sm:px-8 py-2.5 rounded-xl font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 flex items-center gap-2 transition active:scale-95 disabled:opacity-50">
-          <i id="spinIcon" class="fa-solid fa-play"></i>
-          <span id="spinText">SPIN</span>
+        <button id="spinBtn" onclick="handleSpinClick()" aria-label="Spin" title="Spin (Space)"
+          class="img-btn spin-coin-btn w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
+          <img src="./assets/super-ace-deluxe/btn-spin.png" alt="Spin" class="w-full h-full object-contain drop-shadow-[0_4px_14px_rgba(245,185,66,0.5)]" />
         </button>
       </div>
     </section>
@@ -286,24 +354,47 @@
 
   <!-- PAYTABLE MODAL -->
   <div id="paytableModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#111827] border border-[#243044] rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 space-y-4">
+    <div class="bg-[#111827] border border-[#243044] rounded-2xl max-w-xl w-full max-h-[86vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[#243044] pb-3">
-        <h2 class="text-base font-black text-white">Super Ace Deluxe — Paytable &amp; Rules</h2>
-        <button onclick="togglePaytable()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <div class="flex items-center gap-2.5">
+          <img src="./assets/super-ace-deluxe/logo-super-ace.png" alt="Super Ace Deluxe" class="h-10 w-auto object-contain" />
+          <h2 class="text-base font-black text-white">Super Ace Deluxe — Paytable &amp; Rules</h2>
+        </div>
+        <button onclick="togglePaytable()" aria-label="Close paytable" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
         <p><strong class="text-amber-300">1,024 Ways:</strong> Match 3, 4, or 5 identical symbols on consecutive reels starting from Reel 1.</p>
-        <p><strong class="text-amber-300">Golden Cards → Jokers:</strong> Golden Cards appear on Reels 2–4. When eliminated in a win, they transform into a <span class="text-sky-300 font-bold">Little Joker</span> (Wild) or <span class="text-amber-300 font-bold">Big Joker</span> (Wild that clones onto 1–4 random tiles on Reels 2–5!).</p>
-        <p><strong class="text-emerald-300">Elimination Multipliers:</strong> Consecutive cascades climb <span class="mono font-bold">x1 → x2 → x3 → x5</span> in Base Game, and <span class="mono font-bold">x2 → x4 → x6 → x10 → x20</span> during Free Spins!</p>
-        <p><strong class="text-amber-300">Free Spins:</strong> Land 3+ Golden Crown Scatters anywhere for <strong>10 Free Spins</strong> (3+ during Free Spins awards +5 extra spins).</p>
+        <p><strong class="text-amber-300">Golden Cards → Jokers:</strong> Golden Cards appear on Reels 2–4. When eliminated in a win, they flip into a <span class="text-rose-300 font-bold">Little Joker</span> (Wild) or <span class="text-amber-300 font-bold">Big Joker</span> (Wild that clones onto 1–2 random tiles on Reels 2–5!).</p>
+        <p><strong class="text-amber-300">Elimination Multipliers:</strong> Consecutive cascades climb <span class="mono font-bold">x1 → x2 → x3 → x5</span> in Base Game, and <span class="mono font-bold text-orange-300">x2 → x4 → x6 → x10</span> during Free Games!</p>
+        <p><strong class="text-amber-300">Free Games:</strong> Land 3+ Golden Scatter Coins anywhere for <strong>10 Free Spins</strong> (3+ during Free Games awards +5 extra spins).</p>
+      </div>
+      <div class="grid grid-cols-4 gap-2 text-center text-[10px]">
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex flex-col items-center gap-1">
+          <img src="./assets/super-ace-deluxe/scatter.png" alt="Scatter" class="h-12 w-auto object-contain" />
+          <span class="font-bold text-amber-300">SCATTER</span>
+        </div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex flex-col items-center gap-1">
+          <img src="./assets/super-ace-deluxe/wild-little.png" alt="Little Joker Wild" class="h-12 w-auto object-contain" />
+          <span class="font-bold text-rose-300">LITTLE WILD</span>
+        </div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex flex-col items-center gap-1">
+          <img src="./assets/super-ace-deluxe/wild-big.png" alt="Big Joker Wild" class="h-12 w-auto object-contain" />
+          <span class="font-bold text-yellow-300">BIG JOKER</span>
+        </div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex flex-col items-center gap-1">
+          <img src="./assets/super-ace-deluxe/card-flip-fx.png" alt="Golden Card Flip" class="h-12 w-auto object-contain" />
+          <span class="font-bold text-amber-200">GOLDEN FLIP</span>
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>A</strong> (Ace)</span><span class="mono text-amber-300">3: 0.24x • 4: 0.70x • 5: 1.75x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>K</strong> (King)</span><span class="mono text-amber-300">3: 0.20x • 4: 0.55x • 5: 1.35x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>Q / J</strong></span><span class="mono text-amber-300">3: 0.14x • 4: 0.40x • 5: 1.00x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>10 / 9</strong></span><span class="mono text-slate-300">3: 0.10x • 4: 0.27x • 5: 0.63x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♠ / ♥</strong> Suits</span><span class="mono text-slate-300">3: 0.065x • 4: 0.17x • 5: 0.41x</span></div>
-        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2.5 flex justify-between"><span><strong>♦ / ♣</strong> Suits</span><span class="mono text-slate-300">3: 0.054x • 4: 0.13x • 5: 0.30x</span></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-a.png" alt="Ace" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Ace (A)</div><div class="mono text-[11px] text-amber-300">3: 0.075x • 4: 0.20x • 5: 0.46x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-k.png" alt="King" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">King (K)</div><div class="mono text-[11px] text-amber-300">3: 0.06x • 4: 0.16x • 5: 0.35x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-q.png" alt="Queen" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Queen (Q)</div><div class="mono text-[11px] text-amber-300">3: 0.045x • 4: 0.12x • 5: 0.26x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-j.png" alt="Jack" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Jack (J)</div><div class="mono text-[11px] text-amber-300">3: 0.036x • 4: 0.095x • 5: 0.20x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-sp.png" alt="Spade" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Spade (♠)</div><div class="mono text-[11px] text-slate-300">3: 0.018x • 4: 0.046x • 5: 0.10x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-ht.png" alt="Heart" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Heart (♥)</div><div class="mono text-[11px] text-slate-300">3: 0.018x • 4: 0.046x • 5: 0.10x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-cl.png" alt="Club" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Club (♣)</div><div class="mono text-[11px] text-slate-300">3: 0.014x • 4: 0.036x • 5: 0.078x</div></div></div>
+        <div class="bg-[#0b0f17] border border-[#243044] rounded-xl p-2 flex items-center gap-2.5"><img src="./assets/super-ace-deluxe/card-dm.png" alt="Diamond" class="h-11 w-auto rounded" /><div><div class="font-bold text-white">Diamond (♦)</div><div class="mono text-[11px] text-slate-300">3: 0.014x • 4: 0.036x • 5: 0.078x</div></div></div>
       </div>
     </div>
   </div>
@@ -317,22 +408,59 @@
     const COLS = 5;
     const BETS = [5, 10, 20, 50, 100, 200, 500, 1000];
     const BASE_MULTS = [1, 2, 3, 5];
-    const FS_MULTS = [2, 4, 6, 10, 20];
+    const FS_MULTS = [2, 4, 6, 10];
+    const ASSET_BASE = './assets/super-ace-deluxe/';
+
+    const ASSETS = {
+      logo: ASSET_BASE + 'logo-super-ace.png',
+      scatter: ASSET_BASE + 'scatter.png',
+      wildLittle: ASSET_BASE + 'wild-little.png',
+      wildBig: ASSET_BASE + 'wild-big.png',
+      freeGame: ASSET_BASE + 'badge-free-game.png',
+      cardBack: ASSET_BASE + 'card-back.png',
+      cardFlipFx: ASSET_BASE + 'card-flip-fx.png',
+      btnSpin: ASSET_BASE + 'btn-spin.png',
+      btnBuyBonus: ASSET_BASE + 'btn-buy-bonus.png',
+      bannerBigWin: ASSET_BASE + 'banner-big-win.png',
+      multBase: {
+        1: ASSET_BASE + 'mult-x1.png',
+        2: ASSET_BASE + 'mult-x2.png',
+        3: ASSET_BASE + 'mult-x3.png',
+        5: ASSET_BASE + 'mult-x5.png'
+      },
+      multFs: {
+        2: ASSET_BASE + 'mult-fs-x2.png',
+        4: ASSET_BASE + 'mult-fs-x4.png',
+        6: ASSET_BASE + 'mult-fs-x6.png',
+        10: ASSET_BASE + 'mult-fs-x10.png'
+      }
+    };
 
     const SYMBOLS = [
-      { id: 'A',  label: 'A',  suit: '♠', color: '#0f172a', accent: '#f59e0b', weight: 6,  pay: { 3: 0.24,  4: 0.70, 5: 1.75 } },
-      { id: 'K',  label: 'K',  suit: '♥', color: '#be123c', accent: '#fb7185', weight: 7,  pay: { 3: 0.20,  4: 0.55, 5: 1.35 } },
-      { id: 'Q',  label: 'Q',  suit: '♦', color: '#b91c1c', accent: '#f59e0b', weight: 8,  pay: { 3: 0.16,  4: 0.43, 5: 1.08 } },
-      { id: 'J',  label: 'J',  suit: '♣', color: '#1e293b', accent: '#38bdf8', weight: 9,  pay: { 3: 0.13,  4: 0.37, 5: 0.86 } },
-      { id: '10', label: '10', suit: '♠', color: '#0f172a', accent: '#94a3b8', weight: 11, pay: { 3: 0.10,  4: 0.27, 5: 0.63 } },
-      { id: '9',  label: '9',  suit: '♥', color: '#b91c1c', accent: '#f87171', weight: 11, pay: { 3: 0.10,  4: 0.27, 5: 0.63 } },
-      { id: 'SP', label: '♠',  suit: '',  color: '#0f172a', accent: '#64748b', weight: 13, pay: { 3: 0.065, 4: 0.17, 5: 0.41 } },
-      { id: 'HT', label: '♥',  suit: '',  color: '#dc2626', accent: '#f87171', weight: 13, pay: { 3: 0.065, 4: 0.17, 5: 0.41 } },
-      { id: 'DM', label: '♦',  suit: '',  color: '#ea580c', accent: '#fbbf24', weight: 14, pay: { 3: 0.054, 4: 0.13, 5: 0.30 } },
-      { id: 'CL', label: '♣',  suit: '',  color: '#065f46', accent: '#34d399', weight: 14, pay: { 3: 0.054, 4: 0.13, 5: 0.30 } }
+      { id: 'A',  label: 'A', weight: 7,  img: ASSET_BASE + 'card-a.png',  goldImg: ASSET_BASE + 'card-gold-a.png', pay: { 3: 0.075, 4: 0.20,  5: 0.46 } },
+      { id: 'K',  label: 'K', weight: 8,  img: ASSET_BASE + 'card-k.png',  goldImg: ASSET_BASE + 'card-gold-k.png', pay: { 3: 0.06,  4: 0.16,  5: 0.35 } },
+      { id: 'Q',  label: 'Q', weight: 9,  img: ASSET_BASE + 'card-q.png',  goldImg: ASSET_BASE + 'card-gold-q.png', pay: { 3: 0.045, 4: 0.12,  5: 0.26 } },
+      { id: 'J',  label: 'J', weight: 10, img: ASSET_BASE + 'card-j.png',  goldImg: ASSET_BASE + 'card-gold-j.png', pay: { 3: 0.036, 4: 0.095, 5: 0.20 } },
+      { id: 'SP', label: '♠', weight: 14, img: ASSET_BASE + 'card-sp.png', goldSuit: ASSET_BASE + 'suit-gold-sp.png', pay: { 3: 0.018, 4: 0.046, 5: 0.10 } },
+      { id: 'HT', label: '♥', weight: 14, img: ASSET_BASE + 'card-ht.png', goldSuit: ASSET_BASE + 'suit-gold-ht.png', pay: { 3: 0.018, 4: 0.046, 5: 0.10 } },
+      { id: 'CL', label: '♣', weight: 15, img: ASSET_BASE + 'card-cl.png', goldSuit: ASSET_BASE + 'suit-gold-cl.png', pay: { 3: 0.014, 4: 0.036, 5: 0.078 } },
+      { id: 'DM', label: '♦', weight: 15, img: ASSET_BASE + 'card-dm.png', goldSuit: ASSET_BASE + 'suit-gold-dm.png', pay: { 3: 0.014, 4: 0.036, 5: 0.078 } }
     ];
     const SYM_MAP = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
     const TOTAL_WEIGHT = SYMBOLS.reduce((a, b) => a + b.weight, 0);
+
+    // Preload all sprites so animations and bonus transitions never flicker
+    (function preloadAssets() {
+      const urls = [
+        ASSETS.logo, ASSETS.scatter, ASSETS.wildLittle, ASSETS.wildBig,
+        ASSETS.freeGame, ASSETS.cardBack, ASSETS.cardFlipFx,
+        ASSETS.btnSpin, ASSETS.btnBuyBonus, ASSETS.bannerBigWin,
+        ...Object.values(ASSETS.multBase),
+        ...Object.values(ASSETS.multFs),
+        ...SYMBOLS.flatMap(s => [s.img, s.goldImg, s.goldSuit].filter(Boolean))
+      ];
+      urls.forEach(src => { const img = new Image(); img.src = src; });
+    })();
 
     const state = {
       betIdx: 2, // ₱20
@@ -390,17 +518,19 @@
     }
 
     function renderMultiplierRail() {
-      const mults = state.freeSpins > 0 ? FS_MULTS : BASE_MULTS;
+      const isFs = state.freeSpins > 0;
+      const mults = isFs ? FS_MULTS : BASE_MULTS;
+      const sprites = isFs ? ASSETS.multFs : ASSETS.multBase;
       const rail = document.getElementById('multiplierRail');
       rail.innerHTML = mults.map((m, idx) => {
         const isActive = idx === Math.min(state.comboIndex, mults.length - 1);
-        const cls = isActive ? (state.freeSpins > 0 ? 'fs-active' : 'active') : 'bg-[#080d14] text-slate-400 border-[#243044]';
-        return `<span class="mult-pill mono px-2.5 py-0.5 rounded-lg border text-xs font-black ${cls}">x${m}</span>`;
+        const stateCls = isActive ? (isFs ? 'fs-active' : 'active') : '';
+        return `<img src="${sprites[m]}" alt="x${m} multiplier" class="mult-badge h-7 sm:h-8 w-auto object-contain ${stateCls}" />`;
       }).join('');
 
       const fsBanner = document.getElementById('freeSpinBanner');
       const frame = document.getElementById('reelFrame');
-      if (state.freeSpins > 0) {
+      if (isFs) {
         fsBanner.classList.remove('hidden');
         fsBanner.classList.add('flex');
         document.getElementById('freeSpinCount').textContent = state.freeSpins;
@@ -418,31 +548,33 @@
 
       if (cell.type === 'SC') {
         cls += ' scatter';
-        inner = `
-          <i class="fa-solid fa-crown text-xl sm:text-3xl text-yellow-100 drop-shadow"></i>
-          <span class="text-[9px] sm:text-[11px] font-black tracking-wider uppercase text-yellow-100 mt-0.5">SCATTER</span>`;
+        inner = `<img src="${ASSETS.scatter}" alt="Scatter" class="card-img" />`;
       } else if (cell.type === 'LJ') {
         cls += ' joker-little';
-        inner = `
-          <i class="fa-solid fa-masks-theater text-xl sm:text-3xl text-sky-200 drop-shadow"></i>
-          <span class="text-[9px] sm:text-[10px] font-black tracking-wider uppercase text-sky-100 mt-0.5">WILD</span>`;
+        inner = `<img src="${ASSETS.wildLittle}" alt="Little Joker Wild" class="card-img" />`;
       } else if (cell.type === 'BJ') {
         cls += ' joker-big';
-        inner = `
-          <i class="fa-solid fa-hat-wizard text-xl sm:text-3xl text-yellow-100 drop-shadow"></i>
-          <span class="text-[9px] sm:text-[10px] font-black tracking-wider uppercase text-yellow-100 mt-0.5">BIG JOKER</span>`;
+        inner = `<img src="${ASSETS.wildBig}" alt="Big Joker Wild" class="card-img" />`;
       } else {
         const sym = SYM_MAP[cell.id];
-        if (cell.golden) cls += ' golden';
-        const isFace = ['A', 'K', 'Q', 'J', '10', '9'].includes(sym.id);
-        inner = `
-          <span class="absolute top-1 left-1.5 text-[10px] sm:text-xs font-black leading-none" style="color:${sym.color}">${sym.label}</span>
-          <span class="absolute bottom-1 right-1.5 text-[10px] sm:text-xs font-black leading-none rotate-180" style="color:${sym.color}">${sym.label}</span>
-          <div class="flex flex-col items-center justify-center leading-none">
-            <span class="${isFace ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'} font-black drop-shadow-sm" style="color:${sym.color}">${sym.label}</span>
-            ${sym.suit ? `<span class="text-xs sm:text-base font-bold -mt-1" style="color:${sym.color}">${sym.suit}</span>` : ''}
-          </div>
-          ${cell.golden ? `<span class="absolute top-1 right-1.5 text-[8px] font-black px-1 rounded bg-black/30 text-yellow-100">GOLD</span>` : ''}`;
+        if (cell.golden) {
+          cls += ' golden';
+          if (sym.goldImg) {
+            inner = `
+              <img src="${sym.goldImg}" alt="Golden ${sym.label}" class="card-img" />
+              <div class="golden-sheen"></div>`;
+          } else {
+            inner = `
+              <div class="golden-suit-card">
+                <img src="${sym.goldSuit}" alt="" class="suit-pip tl" />
+                <img src="${sym.goldSuit}" alt="Golden ${sym.label}" class="suit-main" />
+                <img src="${sym.goldSuit}" alt="" class="suit-pip br" />
+                <div class="golden-sheen"></div>
+              </div>`;
+          }
+        } else {
+          inner = `<img src="${sym.img}" alt="${sym.label}" class="card-img" />`;
+        }
       }
 
       return `<div data-col="${col}" data-row="${row}" class="${cls}">${inner}</div>`;
@@ -518,6 +650,9 @@
       const ov = document.getElementById('bigWinOverlay');
       const amtEl = document.getElementById('bigWinAmount');
       const tierEl = document.getElementById('bigWinTier');
+      const artEl = document.getElementById('bigWinArt');
+      artEl.src = isCurrency ? ASSETS.bannerBigWin : ASSETS.freeGame;
+      artEl.alt = isCurrency ? 'Big Win' : 'Free Game';
       tierEl.textContent = tierText;
       document.getElementById('bigWinSub').textContent = subText || '';
       ov.classList.remove('hidden');
@@ -569,6 +704,7 @@
       let prevWinShown = 0;
       frameEl.classList.remove('combo-hot', 'anticipation-glow');
       document.getElementById('spinBtn').disabled = true;
+      document.getElementById('spinBtn').classList.add('is-spinning');
       document.getElementById('buyBonusBtn').disabled = true;
       if (!isFree) document.getElementById('winDisplay').textContent = RoyalSDK.formatPHP(0);
       renderMultiplierRail();
@@ -576,8 +712,11 @@
       sfx.spin();
       document.getElementById('cascadeInfo').textContent = isFree ? 'Free Spin Rolling...' : 'Spinning 1,024 Ways...';
 
-      // Spin blur phase
-      document.querySelectorAll('.card-tile').forEach(el => el.classList.add('anim-spin'));
+      // Spin blur phase — flip tiles to ornate card backs while reels roll
+      document.querySelectorAll('.card-tile').forEach(el => {
+        el.innerHTML = `<img src="${ASSETS.cardBack}" alt="" class="card-img" />`;
+        el.className = 'card-tile anim-spin';
+      });
       await sleep(220);
 
       // Staggered column-by-column slam stop with Scatter Anticipation Tease
@@ -590,7 +729,7 @@
           if (!anticipationTriggered) {
             anticipationTriggered = true;
             frameEl.classList.add('anticipation-glow');
-            document.getElementById('cascadeInfo').textContent = '✨ SCATTER TEASE! 1 more Crown for FREE SPINS!';
+            document.getElementById('cascadeInfo').textContent = '✨ SCATTER TEASE! 1 more Scatter for FREE GAMES!';
             sfx.anticipation();
           }
           await sleep(360);
@@ -661,6 +800,8 @@
             const isBig = Math.random() < 0.22;
             state.grid[c][r] = { id: isBig ? 'BJ' : 'LJ', golden: false, type: isBig ? 'BJ' : 'LJ' };
             if (el) {
+              el.innerHTML = `<img src="${ASSETS.cardFlipFx}" alt="Golden Flip" class="card-img" />`;
+              el.classList.remove('anim-win');
               el.classList.add('anim-flip');
               fx.burstEl(el, isBig ? ['#fde047', '#ef4444'] : ['#38bdf8', '#ffffff'], 18);
             }
@@ -762,7 +903,7 @@
         state.freeSpins += awarded;
         if (!isFree) state.freeSpinTotalWin = 0;
         renderMultiplierRail();
-        await showBigWinBanner(awarded, isFree ? `+${awarded} EXTRA FREE SPINS!` : `${awarded} FREE SPINS!`, 'Multipliers Boosted up to x20!', false);
+        await showBigWinBanner(awarded, isFree ? `+${awarded} EXTRA FREE SPINS!` : `${awarded} FREE SPINS!`, 'Multipliers Boosted up to x10!', false);
       }
 
       if (isFree && state.freeSpins === 0 && state.freeSpinTotalWin > 0) {
@@ -773,6 +914,7 @@
       renderMultiplierRail();
       state.spinning = false;
       document.getElementById('spinBtn').disabled = false;
+      document.getElementById('spinBtn').classList.remove('is-spinning');
       document.getElementById('buyBonusBtn').disabled = state.freeSpins > 0;
 
       if (state.freeSpins > 0) {
